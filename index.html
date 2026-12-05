@@ -116,7 +116,6 @@ const META={"c":[-0.0,8.5,-0.00862],"h":[3.57714,8.50085,1.40186],"g":[{"id":"b_
 const STRUCT=[
 ["gogus","Göğüs",[["g_ust","Üst göğüs"],["g_orta","Orta göğüs"],["g_alt","Alt göğüs"]]],
 ["sirt","Sırt",[["s_ust","Trapez"],["s_lat","Kanat"],["s_orta","Orta sırt"],["s_bel","Bel"]]],
-["boyun","Boyun",[["n_boyun","Boyun"]]],
 ["omuz","Omuz",[["o_on","Ön omuz"],["o_yan","Yan omuz"],["o_arka","Arka omuz"]]],
 ["biceps","Biceps",[["b_uzun","Uzun baş"],["b_kisa","Kısa baş"]]],
 ["triceps","Triceps",[["t_uzun","Uzun baş"],["t_yan","Yan baş"]]],
@@ -127,7 +126,7 @@ const PAR={},SUBN={},GSUBS={};
 STRUCT.forEach(([g,n,subs])=>{GSUBS[g]=subs.map(x=>x[0]);subs.forEach(([id,nm])=>{PAR[id]=g;SUBN[id]=nm})});
 // model parça kimliği -> alt grup
 const BUF={gogus_ust:"g_ust",gogus_kucuk:"g_ust",gogus_orta:"g_orta",gogus_alt:"g_alt",gogus_serr:"g_alt",
-trapez_ust:"s_ust",trapez_boyun:"n_boyun",sirt_lat:"s_lat",sirt_romb:"s_orta",trapez_orta:"s_orta",trapez_alt:"s_orta",bel_erek:"s_bel",bel_derin:"s_bel",bel_ql:"s_bel",onk_flex:"w_flex",onk_ext:"w_ext",onk_brak:"w_ext",
+trapez_ust:"s_ust",sirt_lat:"s_lat",sirt_romb:"s_orta",trapez_orta:"s_orta",trapez_alt:"s_orta",bel_erek:"s_bel",bel_derin:"s_bel",bel_ql:"s_bel",onk_flex:"w_flex",onk_ext:"w_ext",onk_brak:"w_ext",
 omuz_on:"o_on",omuz_yan:"o_yan",omuz_arka:"o_arka",omuz_mans:"o_arka",
 bic_uzun:"b_uzun",bic_kisa:"b_kisa",bic_brak:"b_kisa",tri_uzun:"t_uzun",tri_lat:"t_yan",tri_med:"t_yan",
 kar_duz:"k_duz",kar_trans:"k_duz",kar_obl:"k_yan",
@@ -168,7 +167,7 @@ b_uzun:["Incline dumbbell curl","Barbell curl"],b_kisa:["Preacher curl","Concent
 t_uzun:["Overhead triceps extension","French press"],t_yan:["Triceps pushdown","Close-grip bench press"],
 k_duz:["Crunch","Bacak kaldırma","Plank"],k_yan:["Russian twist","Side plank"],
 l_on:["Squat","Leg press","Leg extension"],l_ic:["Adduktör makinesi","Sumo squat"],l_arka:["Romanian deadlift","Leg curl"],l_kalca:["Hip thrust","Lunge"],l_baldir:["Ayakta baldır","Oturarak baldır"],
-n_boyun:["Neck curl","Neck extension"],w_flex:["Wrist curl","Farmer's walk"],w_ext:["Reverse wrist curl","Reverse curl"]};
+w_flex:["Wrist curl","Farmer's walk"],w_ext:["Reverse wrist curl","Reverse curl"]};
 function sugg(p){const r=[];STRUCT.forEach(([g,gn,subs])=>subs.forEach(([id,nm])=>{if(p.groups.includes(id)&&EX[id])r.push([nm,EX[id]])}));return r}
 function sgRow(nm,l){const d=document.createElement("div");d.className="sg";const b=document.createElement("b");b.textContent=nm+": ";d.append(b,document.createTextNode(l.join(" · ")));return d}
 function renderTabs(){
