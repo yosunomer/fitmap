@@ -522,9 +522,12 @@ function bkClean(o){
     if(es.length)log[k]=es});
   return{plan,done,log}}
 const bkMsg=t=>{$("bkmsg").textContent=t};
-if(typeof claude!=="undefined"&&claude&&claude.use)$("bk").hidden=true;
-$("bkout").onclick=()=>{try{
+let DL=null;
+if(typeof claude!=="undefined"&&claude&&claude.use){$("bk").hidden=true;
+  (async()=>{try{DL=await claude.use("downloads");if(DL)$("bk").hidden=false}catch(e){}})()}
+$("bkout").onclick=async()=>{try{
   const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log};
+  if(DL){try{await DL.save({filename:"fitmap-yedek-"+iso(new Date())+".json",data:JSON.stringify(d)});bkMsg("Yedek dosyası kaydedildi.")}catch(e){bkMsg(e&&e.code==="declined"?"İptal edildi.":"Yedek kaydedilemedi.")}return}
   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download="fitmap-yedek-"+iso(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   bkMsg("Yedek dosyası indirildi.")}catch(e){bkMsg("Yedek alınamadı.")}};
