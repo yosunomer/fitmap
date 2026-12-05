@@ -60,7 +60,7 @@ header span{color:var(--mu);font-size:12px}
 .subs .chip{padding:7px 12px;font-size:13px}
 .sm{color:var(--acc);font-size:12px;margin:3px 0 0 14px}
 #sug{margin-top:10px}#sug h4{margin:0 0 6px;font-size:13px;color:var(--mu);font-weight:600}
-.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
+.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.vl{color:var(--tx);text-decoration:underline;text-decoration-color:#ffffff45;text-underline-offset:2px}.row{cursor:pointer}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
 .chip{padding:8px 13px;border-radius:20px;background:var(--panel2);color:var(--mu);font-size:14px;border:1px solid #ffffff10}
 .chip.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
 #rest{color:var(--mu);font-size:13px;margin:8px 2px 0}
@@ -169,7 +169,9 @@ k_duz:["Crunch","Bacak kaldırma","Plank"],k_yan:["Russian twist","Side plank"],
 l_on:["Squat","Leg press","Leg extension"],l_ic:["Adduktör makinesi","Sumo squat"],l_arka:["Romanian deadlift","Leg curl"],l_kalca:["Hip thrust","Lunge"],l_baldir:["Ayakta baldır","Oturarak baldır"],
 w_flex:["Wrist curl","Farmer's walk"],w_ext:["Reverse wrist curl","Reverse curl"]};
 function sugg(p){const r=[];STRUCT.forEach(([g,gn,subs])=>subs.forEach(([id,nm])=>{if(p.groups.includes(id)&&EX[id])r.push([nm,EX[id]])}));return r}
-function sgRow(nm,l){const d=document.createElement("div");d.className="sg";const b=document.createElement("b");b.textContent=nm+": ";d.append(b,document.createTextNode(l.join(" · ")));return d}
+const VID=n=>"https://www.youtube.com/results?search_query="+encodeURIComponent(n+" nasıl yapılır");
+function sgRow(nm,l){const d=document.createElement("div");d.className="sg";const b=document.createElement("b");b.textContent=nm+": ";d.append(b);
+  l.forEach((x,i)=>{if(i)d.append(document.createTextNode(" · "));const a=document.createElement("a");a.className="vl";a.href=VID(x);a.target="_blank";a.rel="noopener noreferrer";a.textContent="▶ "+x;a.onclick=e=>e.stopPropagation();d.append(a)});return d}
 function renderTabs(){
   const t=$("tabs");t.innerHTML="";
   for(let i=0;i<7;i++){
@@ -226,7 +228,7 @@ function renderDay(){
 function renderWeek(){
   const r=$("rows");r.innerHTML="";
   S.plan.forEach((p,i)=>{
-    const b=document.createElement("button");b.className="row";
+    const b=document.createElement("div");b.className="row";b.setAttribute("role","button");b.tabIndex=0;
     const h=document.createElement("h3");
     const a=document.createElement("span");a.textContent=DAYF[i]+(p.label?" · "+p.label:"");
     const s=document.createElement("small");s.textContent=S.done[iso(dateOf(i))]?"✓ yapıldı":(i===todayIdx?"bugün":"");
