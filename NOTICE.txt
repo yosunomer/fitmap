@@ -1,0 +1,10 @@
+FitMap - lisans ve kaynaklar
+
+3B kas modeli verisi (muscles.js):
+- Kaynak: Z-Anatomy ve BodyParts3D (DBCLS); hazir dosyalar DrMuratAltun/anatomi-simulatoru deposundan alindi (systems/kas.glb).
+- Degisiklik yapildi: kas bolgelerine ayrildi, sikistirildi ve base64 olarak paketlendi.
+- Lisans: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+- Bu model verisini kullanan, degistiren veya dagitan herkes ayni lisansla paylasmak ve kaynak gostermek zorundadir.
+
+Uygulama kodu (index.html, sw.js) ve metinler FitMap'e aittir.
