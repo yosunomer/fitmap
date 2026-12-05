@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="FitMap">
 <title>FitMap – Haftalık Kas Programı</title>
 <style>
-:root{--bg:#0e1117;--panel:#161b24;--panel2:#1d2430;--acc:#ff6a3d;--tx:#e8ecf3;--mu:#8a93a6;--ok:#3ddc97}
+:root{--bg:#0e1117;--panel:#161b24;--panel2:#1d2430;--acc:#ff6a3d;--tx:#e8ecf3;--mu:#8a93a6;--ok:#3ddc97;--w14:#ffffff14;--w12:#ffffff12;--w10:#ffffff10;--w45:#ffffff45;--w0c:#ffffff0c;--st1:#1c2330;--st2:#0e1117}
+:root[data-theme=light]{--bg:#eef1f6;--panel:#ffffff;--panel2:#e8ecf3;--acc:#f0561f;--tx:#18202e;--mu:#5b6579;--ok:#1fa971;--w14:#00000012;--w12:#0000001a;--w10:#00000017;--w45:#00000055;--w0c:#00000014;--st1:#ffffff;--st2:#e3e8f0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.3 system-ui,-apple-system,Roboto,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -25,7 +26,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <style>
 header{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:baseline}
 header h1{margin:0;font-size:18px;letter-spacing:.3px}
-header span{color:var(--mu);font-size:12px}
+header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10px;padding:4px 10px;border-radius:10px;background:var(--panel2);font-size:15px;line-height:1}
 #tabs{display:flex;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
 #tabs button{flex:1 0 44px;min-width:44px;padding:6px 0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;position:relative}
 #tabs b{font-size:12px;font-weight:600;color:var(--mu)}
@@ -35,24 +36,24 @@ header span{color:var(--mu);font-size:12px}
 #tabs button.today b::after{content:"•";margin-left:2px}
 #tabs .dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
 </style>
-<header><h1>FitMap</h1><span id="wk"></span></header>
+<header><h1>FitMap</h1><button id="thm" aria-label="Tema değiştir" title="Koyu / açık tema">🌓</button><span id="wk"></span></header>
 <div id="tabs"></div>
 
 <div id="viewDay" style="flex:1;display:flex;flex-direction:column;min-height:0">
 <style>
-#stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 60%,#1c2330 0%,#0e1117 70%)}
+#stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 60%,var(--st1) 0%,var(--st2) 70%)}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-#ctl button{background:#ffffff14;border-radius:10px;padding:7px 11px;font-size:13px;backdrop-filter:blur(6px)}
+#ctl button{background:var(--w14);border-radius:10px;padding:7px 11px;font-size:13px;backdrop-filter:blur(6px)}
 #ctl button.on{background:var(--acc)}
 #hint{position:absolute;left:12px;bottom:8px;color:var(--mu);font-size:11px}
 #panel{background:var(--panel);border-radius:18px 18px 0 0;padding:12px 14px 10px;max-height:44%;overflow:auto}
 #dname{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 #dname strong{font-size:16px;white-space:nowrap}
-#lbl{flex:1;min-width:0;background:var(--panel2);border:1px solid #ffffff12;border-radius:10px;color:var(--tx);padding:7px 10px;font:inherit;font-size:14px}
+#lbl{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--w12);border-radius:10px;color:var(--tx);padding:7px 10px;font:inherit;font-size:14px}
 #chips{display:block}
 .sec{margin-bottom:7px}.hd{display:flex;gap:6px}
-.hd .all{flex:1;text-align:left;padding:9px 14px;border-radius:12px;background:var(--panel2);color:var(--tx);border:1px solid #ffffff10}
+.hd .all{flex:1;text-align:left;padding:9px 14px;border-radius:12px;background:var(--panel2);color:var(--tx);border:1px solid var(--w10)}
 .hd .all.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
 .hd .all.part{border-color:var(--acc)}
 .hd .ex{padding:9px 12px;border-radius:12px;background:var(--panel2);color:var(--mu);font-size:13px;min-width:62px}
@@ -60,11 +61,11 @@ header span{color:var(--mu);font-size:12px}
 .subs .chip{padding:7px 12px;font-size:13px}
 .sm{color:var(--acc);font-size:12px;margin:3px 0 0 14px}
 #sug{margin-top:10px}#sug h4{margin:0 0 6px;font-size:13px;color:var(--mu);font-weight:600}
-.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.vl{color:var(--tx);text-decoration:underline;text-decoration-color:#ffffff45;text-underline-offset:2px}.row{cursor:pointer}.stabs{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px;margin:0 0 8px}.stabs button{flex:1;padding:7px;border-radius:9px;color:var(--mu);font-size:13px;font-weight:600}.stabs button.on{background:var(--acc);color:#1a0d08}#wtabs{margin:2px 0 10px}#wtabs .stabs{margin:0;background:var(--panel)}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
-.chip{padding:8px 13px;border-radius:20px;background:var(--panel2);color:var(--mu);font-size:14px;border:1px solid #ffffff10}
+.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.vl{color:var(--tx);text-decoration:underline;text-decoration-color:var(--w45);text-underline-offset:2px}.row{cursor:pointer}.stabs{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px;margin:0 0 8px}.stabs button{flex:1;padding:7px;border-radius:9px;color:var(--mu);font-size:13px;font-weight:600}.stabs button.on{background:var(--acc);color:#1a0d08}#wtabs{margin:2px 0 10px}#wtabs .stabs{margin:0;background:var(--panel)}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
+.chip{padding:8px 13px;border-radius:20px;background:var(--panel2);color:var(--mu);font-size:14px;border:1px solid var(--w10)}
 .chip.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
 #rest{color:var(--mu);font-size:13px;margin:8px 2px 0}
-#done{margin-top:10px;width:100%;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600;border:1px solid #ffffff12}
+#done{margin-top:10px;width:100%;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600;border:1px solid var(--w12)}
 #done.on{background:var(--ok);color:#06210f;border-color:var(--ok)}
 </style>
 <div id="stage">
@@ -104,7 +105,7 @@ header span{color:var(--mu);font-size:12px}
 
 <style>
 .att{color:var(--mu);font-size:11px;line-height:1.4;margin:14px 4px 4px}.att a{color:var(--mu)}
-nav{display:flex;background:var(--panel);padding:4px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-top:1px solid #ffffff0c}
+nav{display:flex;background:var(--panel);padding:4px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-top:1px solid var(--w0c)}
 nav button{flex:1;padding:10px;border-radius:12px;color:var(--mu);font-weight:600}
 nav button.sel{background:var(--panel2);color:var(--acc)}
 </style>
@@ -337,6 +338,12 @@ function drawMesh(m,c,h,col,em){
   gl.uniform3f(L.uCol,col[0],col[1],col[2]);gl.uniform1f(L.uEm,em);
   gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_INT,0);
 }
+let LIGHT=false;
+function applyTheme(t){LIGHT=t==="light";document.documentElement.setAttribute("data-theme",t);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute("content",LIGHT?"#eef1f6":"#0e1117")}
+(function(){let t="dark";try{const v=localStorage.getItem("fitmap.theme");if(v==="light"||v==="dark")t=v}catch(e){}
+  applyTheme(t);
+  const b=document.getElementById("thm");if(b)b.onclick=()=>{const n=LIGHT?"dark":"light";applyTheme(n);try{localStorage.setItem("fitmap.theme",n)}catch(e){}}})();
 function draw(t){
   if(!gl)return;
   gl.viewport(0,0,cv.width,cv.height);
@@ -345,7 +352,7 @@ function draw(t){
   gl.uniformMatrix3fv(L.uV,false,viewM());
   gl.uniform3f(L.uPivot,0,9.6,0);gl.uniform1f(L.uDist,dist);
   const pulse=.5+.5*Math.sin(t*.004);
-  drawMesh(sph,[0,-.05,0],[4.2,.05,4.2],[.11,.13,.18],0);
+  drawMesh(sph,[0,-.05,0],[4.2,.05,4.2],LIGHT?[.80,.83,.89]:[.11,.13,.18],0);
   for(const g of groups){
     const gr=BUF[g.id],on=!!gr&&active.has(gr);
     drawMesh({p:g.p,n:g.n,i:g.i,cnt:g.cnt},META.c,META.h,on?[1,.42,.24]:gr?[.47,.50,.60]:[.33,.36,.44],on?.4+.6*pulse:0);
