@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FitMap">
+<title>FitMap – Haftalık Kas Programı</title>
+<style>
+:root{--bg:#0e1117;--panel:#161b24;--panel2:#1d2430;--acc:#ff6a3d;--tx:#e8ecf3;--mu:#8a93a6;--ok:#3ddc97}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.3 system-ui,-apple-system,Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:baseline}
+header h1{margin:0;font-size:18px;letter-spacing:.3px}
+header span{color:var(--mu);font-size:12px}
+#tabs{display:flex;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:1 0 44px;min-width:44px;padding:6px 0;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;position:relative}
+#tabs b{font-size:12px;font-weight:600;color:var(--mu)}
+#tabs i{font-style:normal;font-size:15px}
+#tabs button.sel{border-color:var(--acc);background:var(--panel2)}
+#tabs button.sel b{color:var(--acc)}
+#tabs button.today b::after{content:"•";margin-left:2px}
+#tabs .dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+</style>
+<header><h1>FitMap</h1><span id="wk"></span></header>
+<div id="tabs"></div>
+
+<div id="viewDay" style="flex:1;display:flex;flex-direction:column;min-height:0">
+<style>
+#stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 60%,#1c2330 0%,#0e1117 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#ctl button{background:#ffffff14;border-radius:10px;padding:7px 11px;font-size:13px;backdrop-filter:blur(6px)}
+#ctl button.on{background:var(--acc)}
+#hint{position:absolute;left:12px;bottom:8px;color:var(--mu);font-size:11px}
+#panel{background:var(--panel);border-radius:18px 18px 0 0;padding:12px 14px 10px;max-height:44%;overflow:auto}
+#dname{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#dname strong{font-size:16px;white-space:nowrap}
+#lbl{flex:1;min-width:0;background:var(--panel2);border:1px solid #ffffff12;border-radius:10px;color:var(--tx);padding:7px 10px;font:inherit;font-size:14px}
+#chips{display:block}
+.sec{margin-bottom:7px}.hd{display:flex;gap:6px}
+.hd .all{flex:1;text-align:left;padding:9px 14px;border-radius:12px;background:var(--panel2);color:var(--tx);border:1px solid #ffffff10}
+.hd .all.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
+.hd .all.part{border-color:var(--acc)}
+.hd .ex{padding:9px 12px;border-radius:12px;background:var(--panel2);color:var(--mu);font-size:13px;min-width:62px}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 3px 10px}
+.subs .chip{padding:7px 12px;font-size:13px}
+.sm{color:var(--acc);font-size:12px;margin:3px 0 0 14px}
+#sug{margin-top:10px}#sug h4{margin:0 0 6px;font-size:13px;color:var(--mu);font-weight:600}
+.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
+.chip{padding:8px 13px;border-radius:20px;background:var(--panel2);color:var(--mu);font-size:14px;border:1px solid #ffffff10}
+.chip.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
+#rest{color:var(--mu);font-size:13px;margin:8px 2px 0}
+#done{margin-top:10px;width:100%;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600;border:1px solid #ffffff12}
+#done.on{background:var(--ok);color:#06210f;border-color:var(--ok)}
+</style>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="ctl"><button id="bF">Ön</button><button id="bB">Arka</button><button id="bR">⟳</button></div>
+  <div id="hint">sürükle: 360° döndür</div>
+</div>
+<div id="panel">
+  <div id="dname"><strong id="dn"></strong><input id="lbl" maxlength="24" placeholder="Gün adı (örn. İtme)"></div>
+  <div id="chips"></div>
+  <div id="rest"></div>
+  <div id="sug"></div>
+  <button id="done">Tamamlandı</button>
+</div>
+</div>
+
+<div id="viewWeek" style="flex:1;overflow:auto;display:none;padding:6px 12px 12px">
+<style>
+.row{background:var(--panel);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;width:100%;display:block}
+.row h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}
+.row h3 small{color:var(--mu);font-weight:400}
+.mini{display:inline-block;margin:0 5px 4px 0;padding:3px 9px;border-radius:12px;background:var(--acc);color:#1a0d08;font-size:12px;font-weight:600}
+.none{color:var(--mu);font-size:12px}
+#stats{background:var(--panel);border-radius:14px;padding:12px;margin-top:4px}
+#stats h3{margin:0 0 8px;font-size:14px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+.bar span:first-child{width:72px;color:var(--mu)}
+.bar div{flex:1;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.bar span:last-child{width:14px;text-align:right}
+</style>
+<div id="rows"></div>
+<div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
+<div class="att">3B model: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener">Z-Anatomy</a> ve BodyParts3D (DBCLS), CC BY-SA 4.0. Hazır dosyalar: DrMuratAltun/anatomi-simulatoru. Programın yalnızca bu tarayıcıda saklanır.</div>
+</div>
+
+<style>
+.att{color:var(--mu);font-size:11px;line-height:1.4;margin:14px 4px 4px}.att a{color:var(--mu)}
+nav{display:flex;background:var(--panel);padding:4px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-top:1px solid #ffffff0c}
+nav button{flex:1;padding:10px;border-radius:12px;color:var(--mu);font-weight:600}
+nav button.sel{background:var(--panel2);color:var(--acc)}
+</style>
+<nav><button id="nDay" class="sel">Gün</button><button id="nWeek">Hafta</button></nav>
+</div>
+
+<script src="muscles.js"></script>
+<script>
+const META={"c":[-0.0,8.5,-0.00862],"h":[3.57714,8.50085,1.40186],"g":[{"id":"b_ayak","v":4792,"i":28656,"p":0,"n":38336,"x":57504},{"id":"onk_el","v":3092,"i":18306,"p":172128,"n":196864,"x":209232},{"id":"gogus_ust","v":152,"i":912,"p":282456,"n":283672,"x":284280},{"id":"gogus_orta","v":582,"i":3492,"p":287928,"n":292584,"x":294912},{"id":"gogus_alt","v":276,"i":1632,"p":308880,"n":311088,"x":312192},{"id":"gogus_kucuk","v":1164,"i":7140,"p":318720,"n":328032,"x":332688},{"id":"gogus_serr","v":4558,"i":27372,"p":361248,"n":397712,"x":415944},{"id":"omuz_on","v":528,"i":3144,"p":525432,"n":529656,"x":531768},{"id":"omuz_yan","v":534,"i":3204,"p":544344,"n":548616,"x":550752},{"id":"omuz_arka","v":790,"i":4740,"p":563568,"n":569888,"x":573048},{"id":"omuz_mans","v":2508,"i":15024,"p":592008,"n":612072,"x":622104},{"id":"trapez_ust","v":1212,"i":7320,"p":682200,"n":691896,"x":696744},{"id":"trapez_orta","v":536,"i":3240,"p":726024,"n":730312,"x":732456},{"id":"trapez_alt","v":830,"i":4980,"p":745416,"n":752056,"x":755376},{"id":"trapez_boyun","v":4040,"i":24240,"p":775296,"n":807616,"x":823776},{"id":"sirt_lat","v":3918,"i":23400,"p":920736,"n":952080,"x":967752},{"id":"sirt_romb","v":3738,"i":22500,"p":1061352,"n":1091256,"x":1106208},{"id":"bic_uzun","v":584,"i":3480,"p":1196208,"n":1200880,"x":1203216},{"id":"bic_kisa","v":478,"i":2916,"p":1217136,"n":1220960,"x":1222872},{"id":"bic_brak","v":844,"i":5016,"p":1234536,"n":1241288,"x":1244664},{"id":"tri_uzun","v":716,"i":4272,"p":1264728,"n":1270456,"x":1273320},{"id":"tri_lat","v":658,"i":3924,"p":1290408,"n":1295672,"x":1298304},{"id":"tri_med","v":752,"i":4464,"p":1314000,"n":1320016,"x":1323024},{"id":"onk_flex","v":6354,"i":38220,"p":1340880,"n":1391712,"x":1417128},{"id":"onk_ext","v":5754,"i":34386,"p":1570008,"n":1616040,"x":1639056},{"id":"onk_brak","v":1324,"i":7920,"p":1776600,"n":1787192,"x":1792488},{"id":"kar_duz","v":3924,"i":23544,"p":1824168,"n":1855560,"x":1871256},{"id":"kar_obl","v":37290,"i":63432,"p":1965432,"n":2263752,"x":2412912},{"id":"kar_trans","v":6204,"i":37224,"p":2666640,"n":2716272,"x":2741088},{"id":"bel_erek","v":8972,"i":54024,"p":2889984,"n":2961760,"x":2997648},{"id":"bel_derin","v":9376,"i":34260,"p":3213744,"n":3288752,"x":3326256},{"id":"bel_ql","v":510,"i":3060,"p":3463296,"n":3467376,"x":3469416},{"id":"kal_max","v":600,"i":3600,"p":3481656,"n":3486456,"x":3488856},{"id":"kal_med","v":2070,"i":12372,"p":3503256,"n":3519816,"x":3528096},{"id":"kal_derin","v":2056,"i":12192,"p":3577584,"n":3594032,"x":3602256},{"id":"kal_ilio","v":1778,"i":10644,"p":3651024,"n":3665248,"x":3672360},{"id":"q_quad","v":5452,"i":32784,"p":3714936,"n":3758552,"x":3780360},{"id":"q_sart","v":892,"i":5376,"p":3911496,"n":3918632,"x":3922200},{"id":"q_add","v":3738,"i":22524,"p":3943704,"n":3973608,"x":3988560},{"id":"h_bf","v":1744,"i":10536,"p":4078656,"n":4092608,"x":4099584},{"id":"h_semi","v":2132,"i":12744,"p":4141728,"n":4158784,"x":4167312},{"id":"b_gas","v":2900,"i":17400,"p":4218288,"n":4241488,"x":4253088},{"id":"b_sol","v":1208,"i":7344,"p":4322688,"n":4332352,"x":4337184},{"id":"b_tib","v":1650,"i":9888,"p":4366560,"n":4379760,"x":4386360},{"id":"b_fib","v":1576,"i":9720,"p":4425912,"n":4438520,"x":4444824},{"id":"b_derin","v":3462,"i":20988,"p":4483704,"n":4511400,"x":4525248}],"s":[["gogus","Göğüs",[["gogus_ust","Üst göğüs"],["gogus_orta","Orta göğüs"],["gogus_alt","Alt göğüs"],["gogus_kucuk","Küçük göğüs"],["gogus_serr","Serratus"]]],["omuz","Omuz",[["omuz_on","Ön omuz"],["omuz_yan","Yan omuz"],["omuz_arka","Arka omuz"],["omuz_mans","Rotator cuff"]]],["trapez","Trapez",[["trapez_ust","Üst trapez"],["trapez_orta","Orta trapez"],["trapez_alt","Alt trapez"],["trapez_boyun","Boyun"]]],["sirt","Sırt",[["sirt_lat","Kanat (Lat)"],["sirt_romb","Orta sırt"]]],["biceps","Biceps",[["bic_uzun","Uzun baş"],["bic_kisa","Kısa baş"],["bic_brak","Brachialis"]]],["triceps","Triceps",[["tri_uzun","Uzun baş"],["tri_lat","Yan baş"],["tri_med","İç baş"]]],["onkol","Ön kol",[["onk_flex","Bilek bükücüler"],["onk_ext","Bilek açıcılar"],["onk_brak","Brachioradialis"],["onk_el","El / tutuş"]]],["karin","Karın",[["kar_duz","Düz karın"],["kar_obl","Oblik (yan karın)"],["kar_trans","Transversus (derin karın)"]]],["bel","Bel",[["bel_erek","Alt sırt (Erector)"],["bel_derin","Derin omurga"],["bel_ql","Quadratus lumborum"]]],["kalca","Kalça",[["kal_max","Glute max"],["kal_med","Glute med/min"],["kal_derin","Derin kalça"],["kal_ilio","Kalça bükücü (İliopsoas)"]]],["quad","Ön bacak",[["q_quad","Quadriceps"],["q_sart","Sartorius"],["q_add","Adduktör (iç bacak)"]]],["ham","Arka bacak",[["h_bf","Hamstring (dış)"],["h_semi","Hamstring (iç)"]]],["baldir","Baldır",[["b_gas","Gastrocnemius"],["b_sol","Soleus"],["b_tib","Tibialis (ön kaval)"],["b_fib","Peroneal (dış baldır)"],["b_derin","Derin baldır"],["b_ayak","Ayak kasları"]]]]};
+const STRUCT=[
+["gogus","Göğüs",[["g_ust","Üst göğüs"],["g_orta","Orta göğüs"],["g_alt","Alt göğüs"]]],
+["sirt","Sırt",[["s_ust","Üst sırt"],["s_lat","Kanat"],["s_orta","Orta sırt"],["s_bel","Bel"]]],
+["omuz","Omuz",[["o_on","Ön omuz"],["o_yan","Yan omuz"],["o_arka","Arka omuz"]]],
+["biceps","Biceps",[["b_uzun","Uzun baş"],["b_kisa","Kısa baş"]]],
+["triceps","Triceps",[["t_uzun","Uzun baş"],["t_yan","Yan baş"]]],
+["karin","Karın",[["k_duz","Düz karın"],["k_yan","Yan karın"]]],
+["bacak","Bacak",[["l_on","Ön bacak"],["l_ic","İç bacak"],["l_arka","Arka bacak"],["l_kalca","Kalça"],["l_baldir","Baldır"]]]];
+const PAR={},SUBN={},GSUBS={};
+STRUCT.forEach(([g,n,subs])=>{GSUBS[g]=subs.map(x=>x[0]);subs.forEach(([id,nm])=>{PAR[id]=g;SUBN[id]=nm})});
+// model parça kimliği -> alt grup
+const BUF={gogus_ust:"g_ust",gogus_kucuk:"g_ust",gogus_orta:"g_orta",gogus_alt:"g_alt",gogus_serr:"g_alt",
+trapez_ust:"s_ust",trapez_boyun:"s_ust",sirt_lat:"s_lat",sirt_romb:"s_orta",trapez_orta:"s_orta",trapez_alt:"s_orta",bel_erek:"s_bel",bel_derin:"s_bel",bel_ql:"s_bel",
+omuz_on:"o_on",omuz_yan:"o_yan",omuz_arka:"o_arka",omuz_mans:"o_arka",
+bic_uzun:"b_uzun",bic_kisa:"b_kisa",bic_brak:"b_kisa",tri_uzun:"t_uzun",tri_lat:"t_yan",tri_med:"t_yan",
+kar_duz:"k_duz",kar_trans:"k_duz",kar_obl:"k_yan",
+q_quad:"l_on",q_sart:"l_on",kal_ilio:"l_on",q_add:"l_ic",h_bf:"l_arka",h_semi:"l_arka",kal_max:"l_kalca",kal_med:"l_kalca",kal_derin:"l_kalca",
+b_gas:"l_baldir",b_sol:"l_baldir",b_tib:"l_baldir",b_fib:"l_baldir",b_derin:"l_baldir",b_ayak:"l_baldir"};
+const OLDG={trapez:["s_ust","s_orta"],bel:["s_bel"],kalca:["l_kalca"],quad:["l_on","l_ic"],ham:["l_arka"],baldir:["l_baldir"]};
+function toNew(id){
+  if(PAR[id])return [id];
+  if(GSUBS[id])return GSUBS[id];
+  if(OLDG[id])return OLDG[id];
+  return BUF[id]?[BUF[id]]:[];
+}
+const DAYS=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],DAYF=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+
+/* ---------- veri ---------- */
+let S={plan:Array.from({length:7},()=>({label:"",groups:[]})),done:{}};
+try{const r=localStorage.getItem("fitmap.v1");if(r){const o=JSON.parse(r);if(o&&o.plan&&o.plan.length===7)S=o;if(!S.done)S.done={}}}catch(e){}
+let cloud=null,cloudT=null;
+function save(){try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
+  if(cloud){clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await cloud.set({plan:S.plan,done:S.done})}catch(e){}},700)}}
+function migrate(){S.plan.forEach(p=>{p.groups=[...new Set((p.groups||[]).flatMap(toNew))]})}
+migrate();
+const now=new Date();
+const todayIdx=(now.getDay()+6)%7;
+const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-todayIdx);
+const dateOf=i=>new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let sel=todayIdx;
+const $=id=>document.getElementById(id);
+$("wk").textContent=dateOf(0).getDate()+"."+(dateOf(0).getMonth()+1)+" – "+dateOf(6).getDate()+"."+(dateOf(6).getMonth()+1);
+
+/* ---------- UI ---------- */
+const EX={
+g_ust:["Incline bench press","Incline dumbbell press"],g_orta:["Bench press","Dumbbell press"],g_alt:["Decline press","Paralel bar dips"],
+s_ust:["Shrug","Face pull"],s_lat:["Lat pulldown","Barfiks"],s_orta:["Seated cable row","Bent-over row"],s_bel:["Hyperextension","Deadlift"],
+o_on:["Shoulder press","Front raise"],o_yan:["Lateral raise","Upright row"],o_arka:["Reverse fly","Face pull"],
+b_uzun:["Incline dumbbell curl","Barbell curl"],b_kisa:["Preacher curl","Concentration curl"],
+t_uzun:["Overhead triceps extension","French press"],t_yan:["Triceps pushdown","Close-grip bench press"],
+k_duz:["Crunch","Bacak kaldırma","Plank"],k_yan:["Russian twist","Side plank"],
+l_on:["Squat","Leg press","Leg extension"],l_ic:["Adduktör makinesi","Sumo squat"],l_arka:["Romanian deadlift","Leg curl"],l_kalca:["Hip thrust","Lunge"],l_baldir:["Ayakta baldır","Oturarak baldır"]};
+function sugg(p){const r=[];STRUCT.forEach(([g,gn,subs])=>subs.forEach(([id,nm])=>{if(p.groups.includes(id)&&EX[id])r.push([nm,EX[id]])}));return r}
+function sgRow(nm,l){const d=document.createElement("div");d.className="sg";const b=document.createElement("b");b.textContent=nm+": ";d.append(b,document.createTextNode(l.join(" · ")));return d}
+function renderTabs(){
+  const t=$("tabs");t.innerHTML="";
+  for(let i=0;i<7;i++){
+    const b=document.createElement("button");
+    b.className=(i===sel?"sel ":"")+(i===todayIdx?"today":"");
+    const x=document.createElement("b");x.textContent=DAYS[i];
+    const n=document.createElement("i");n.textContent=dateOf(i).getDate();
+    b.append(x,n);
+    if(S.done[iso(dateOf(i))]){const d=document.createElement("span");d.className="dot";b.append(d)}
+    b.onclick=()=>{sel=i;renderAll()};
+    t.append(b);
+  }
+}
+const OPEN={};
+function renderDay(){
+  const p=S.plan[sel];
+  $("dn").textContent=DAYF[sel];
+  if($("lbl")!==document.activeElement)$("lbl").value=p.label||"";
+  const c=$("chips");c.innerHTML="";
+  STRUCT.forEach(([pid,pn,subs])=>{
+    const ids=subs.map(x=>x[0]),n=ids.filter(i=>p.groups.includes(i)).length;
+    const sec=document.createElement("div");sec.className="sec";
+    const hd=document.createElement("div");hd.className="hd";
+    const all=document.createElement("button");all.className="all"+(n===ids.length?" on":n?" part":"");
+    all.textContent=pn;
+    all.onclick=()=>{if(n===ids.length)p.groups=p.groups.filter(i=>!ids.includes(i));else ids.forEach(i=>{if(!p.groups.includes(i))p.groups.push(i)});save();renderAll()};
+    const ex=document.createElement("button");ex.className="ex";ex.textContent=n+"/"+ids.length+(OPEN[pid]?" ▴":" ▾");
+    ex.onclick=()=>{OPEN[pid]=!OPEN[pid];renderDay()};
+    hd.append(all,ex);sec.append(hd);
+    if(OPEN[pid]){
+      const sb=document.createElement("div");sb.className="subs";
+      subs.forEach(([id,name])=>{
+        const b=document.createElement("button");b.className="chip"+(p.groups.includes(id)?" on":"");
+        b.textContent=name;
+        b.onclick=()=>{const k=p.groups.indexOf(id);k<0?p.groups.push(id):p.groups.splice(k,1);save();renderAll()};
+        sb.append(b);
+      });
+      sec.append(sb);
+    }else if(n&&n<ids.length){
+      const sm=document.createElement("div");sm.className="sm";
+      sm.textContent=subs.filter(x=>p.groups.includes(x[0])).map(x=>x[1]).join(", ");sec.append(sm);
+    }
+    c.append(sec);
+  });
+  const sg=$("sug");sg.innerHTML="";
+  const sl=sugg(p);
+  if(sl.length){const h=document.createElement("h4");h.textContent="Önerilen hareketler";sg.append(h);sl.forEach(([nm,l])=>sg.append(sgRow(nm,l)))}
+  $("rest").textContent=p.groups.length?"":"Kas seçilmedi → dinlenme günü";
+  const dn=!!S.done[iso(dateOf(sel))];
+  $("done").className=dn?"on":"";
+  $("done").textContent=dn?"Tamamlandı ✓":"Tamamlandı olarak işaretle";
+  active=new Set(p.groups);
+}
+function renderWeek(){
+  const r=$("rows");r.innerHTML="";
+  S.plan.forEach((p,i)=>{
+    const b=document.createElement("button");b.className="row";
+    const h=document.createElement("h3");
+    const a=document.createElement("span");a.textContent=DAYF[i]+(p.label?" · "+p.label:"");
+    const s=document.createElement("small");s.textContent=S.done[iso(dateOf(i))]?"✓ yapıldı":(i===todayIdx?"bugün":"");
+    h.append(a,s);b.append(h);
+    let any=false;
+    STRUCT.forEach(([pid,pn,subs])=>{
+      const on=subs.filter(x=>p.groups.includes(x[0]));if(!on.length)return;any=true;
+      const m=document.createElement("span");m.className="mini";
+      m.textContent=on.length===subs.length?pn:pn+": "+on.map(x=>x[1]).join(", ");b.append(m);
+    });
+    if(!any){const m=document.createElement("span");m.className="none";m.textContent="Dinlenme";b.append(m)}
+    const wl=sugg(p);
+    if(wl.length){const w=document.createElement("div");w.className="wsg";wl.forEach(([nm,l])=>w.append(sgRow(nm,l)));b.append(w)}
+    b.onclick=()=>{sel=i;showView("Day");renderAll()};
+    r.append(b);
+  });
+  const cnt={};STRUCT.forEach(([id])=>cnt[id]=0);
+  S.plan.forEach(p=>{const ps=new Set(p.groups.map(g=>PAR[g]));ps.forEach(g=>{if(g in cnt)cnt[g]++})});
+  const bs=$("bars");bs.innerHTML="";
+  STRUCT.forEach(([id,name])=>{
+    const d=document.createElement("div");d.className="bar";
+    d.innerHTML="<span></span><div><i></i></div><span></span>";
+    d.children[0].textContent=name;
+    d.children[1].firstChild.style.width=(cnt[id]/7*100)+"%";
+    d.children[2].textContent=cnt[id];
+    bs.append(d);
+  });
+}
+function renderAll(){renderTabs();renderDay();renderWeek()}
+$("lbl").oninput=e=>{S.plan[sel].label=e.target.value;save();renderWeek()};
+$("done").onclick=()=>{const k=iso(dateOf(sel));S.done[k]?delete S.done[k]:S.done[k]=true;save();renderAll()};
+function showView(v){
+  $("viewDay").style.display=v==="Day"?"flex":"none";
+  $("viewWeek").style.display=v==="Week"?"block":"none";
+  $("nDay").className=v==="Day"?"sel":"";$("nWeek").className=v==="Week"?"sel":"";
+  if(v==="Day")requestAnimationFrame(resize);
+}
+$("nDay").onclick=()=>showView("Day");$("nWeek").onclick=()=>showView("Week");
+
+/* ---------- 3D model (WebGL) ---------- */
+let active=new Set();
+const cv=$("gl");
+const gl=cv.getContext("webgl2",{antialias:true,alpha:true})||cv.getContext("webgl",{antialias:true,alpha:true});
+let yaw=0,tilt=.1,targetYaw=null,auto=false,drag=false,lastX=0,lastY=0,vel=0,dist=37,aspect=1;
+let prog,L={},groups=[],sph=null,loaded=false;
+function persp(fovy,asp,n,f){const t=1/Math.tan(fovy/2);return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0])}
+function mul3(a,b){const r=new Array(9);for(let c=0;c<3;c++)for(let w=0;w<3;w++){let s=0;for(let k=0;k<3;k++)s+=a[k*3+w]*b[c*3+k];r[c*3+w]=s}return r}
+function viewM(){
+  const c=Math.cos(yaw),s=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+  return new Float32Array(mul3([1,0,0,0,ct,st,0,-st,ct],[c,0,-s,0,1,0,s,0,c]));
+}
+if(!gl){$("hint").textContent="WebGL desteklenmiyor"}else{
+  const vs=`attribute vec4 aPos;attribute vec4 aN;uniform vec3 uC,uH,uPivot;uniform mat3 uV;uniform mat4 uP;uniform float uDist;varying vec3 vN;varying float vS;
+  void main(){vec3 w=uC+uH*aPos.xyz;vec3 v=uV*(w-uPivot);v.z-=uDist;vN=uV*aN.xyz;vS=1.+.10*aN.w;gl_Position=uP*vec4(v,1.);}`;
+  const fs=`precision mediump float;varying vec3 vN;varying float vS;uniform vec3 uCol;uniform float uEm;
+  void main(){vec3 n=normalize(vN);float d=max(dot(n,normalize(vec3(.35,.55,.75))),0.);float rim=pow(1.-max(n.z,0.),2.5);
+  vec3 c=uCol*vS*(.28+.85*d)+rim*.16*vec3(.7,.8,1.)+uEm*uCol*.3;gl_FragColor=vec4(c,1.);}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+  ["uC","uH","uPivot","uV","uP","uDist","uCol","uEm"].forEach(n=>L[n]=gl.getUniformLocation(prog,n));
+  L.aPos=gl.getAttribLocation(prog,"aPos");L.aN=gl.getAttribLocation(prog,"aN");
+  gl.enableVertexAttribArray(L.aPos);gl.enableVertexAttribArray(L.aN);
+  if(!(typeof WebGL2RenderingContext!=="undefined"&&gl instanceof WebGL2RenderingContext))gl.getExtension("OES_element_index_uint");
+  const buf=(t,d)=>{const o=gl.createBuffer();gl.bindBuffer(t,o);gl.bufferData(t,d,gl.STATIC_DRAW);return o};
+  // birim küre (kafa + zemin)
+  {const LAT=16,LON=24,p=[],n=[],ix=[];
+   for(let i=0;i<=LAT;i++){const t=i*Math.PI/LAT;for(let j=0;j<=LON;j++){const f=j*2*Math.PI/LON;const x=Math.sin(t)*Math.cos(f),y=Math.cos(t),z=Math.sin(t)*Math.sin(f);p.push(Math.round(x*32767),Math.round(y*32767),Math.round(z*32767),0);n.push(Math.round(x*127),Math.round(y*127),Math.round(z*127),0)}}
+   for(let i=0;i<LAT;i++)for(let j=0;j<LON;j++){const a=i*(LON+1)+j,b=a+LON+1;ix.push(a,b,a+1,b,b+1,a+1)}
+   sph={p:buf(gl.ARRAY_BUFFER,new Int16Array(p)),n:buf(gl.ARRAY_BUFFER,new Int8Array(n)),i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix)),cnt:ix.length}}
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  Promise.resolve().then(()=>{const bin=atob(window.MUSCLES_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}).then(ab=>{
+    META.g.forEach(g=>{groups.push({id:g.id,cnt:g.i,
+      p:buf(gl.ARRAY_BUFFER,new Int16Array(ab.slice(g.p,g.p+g.v*8))),
+      n:buf(gl.ARRAY_BUFFER,new Int8Array(ab.slice(g.n,g.n+g.v*4))),
+      i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ab.slice(g.x,g.x+g.i*4)))})});
+    loaded=true;$("hint").textContent="sürükle: 360° döndür";
+  }).catch(()=>{$("hint").textContent="Model dosyası yüklenemedi"});
+  $("hint").textContent="Model yükleniyor…";
+}
+function drawMesh(m,c,h,col,em){
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.vertexAttribPointer(L.aPos,4,gl.SHORT,true,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.n);gl.vertexAttribPointer(L.aN,4,gl.BYTE,true,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);
+  gl.uniform3f(L.uC,c[0],c[1],c[2]);gl.uniform3f(L.uH,h[0],h[1],h[2]);
+  gl.uniform3f(L.uCol,col[0],col[1],col[2]);gl.uniform1f(L.uEm,em);
+  gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_INT,0);
+}
+function draw(t){
+  if(!gl)return;
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(L.uP,false,persp(.55,aspect,1,120));
+  gl.uniformMatrix3fv(L.uV,false,viewM());
+  gl.uniform3f(L.uPivot,0,9.6,0);gl.uniform1f(L.uDist,dist);
+  const pulse=.5+.5*Math.sin(t*.004);
+  drawMesh(sph,[0,-.05,0],[4.2,.05,4.2],[.11,.13,.18],0);
+  for(const g of groups){
+    const gr=BUF[g.id],on=!!gr&&active.has(gr);
+    drawMesh({p:g.p,n:g.n,i:g.i,cnt:g.cnt},META.c,META.h,on?[1,.42,.24]:gr?[.47,.50,.60]:[.33,.36,.44],on?.4+.6*pulse:0);
+  }
+}
+function resize(){
+  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  if(r.width<2)return;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);aspect=r.width/r.height;
+  dist=aspect<.5?37*.5/aspect:37;
+}
+window.addEventListener("resize",resize);
+const TWO=Math.PI*2;
+function snap(base){targetYaw=Math.round((yaw-base)/TWO)*TWO+base;auto=false;$("bR").className=""}
+$("bF").onclick=()=>snap(0);$("bB").onclick=()=>snap(Math.PI);
+$("bR").onclick=()=>{auto=!auto;targetYaw=null;$("bR").className=auto?"on":""};
+cv.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;vel=0;targetYaw=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx*.012;vel=dx*.012;tilt=Math.max(-.5,Math.min(.6,tilt+dy*.005))});
+const up=()=>{drag=false;};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+let prev=0;
+function loop(t){
+  const dt=Math.min(t-prev,50);prev=t;
+  if(!drag){
+    if(targetYaw!==null){yaw+=(targetYaw-yaw)*.14;if(Math.abs(targetYaw-yaw)<.003){yaw=targetYaw;targetYaw=null}}
+    else if(Math.abs(vel)>.0005){yaw+=vel;vel*=.94}
+    else if(auto)yaw+=.0035*dt/16;
+  }
+  draw(t);requestAnimationFrame(loop);
+}
+renderAll();resize();requestAnimationFrame(loop);
+(async()=>{try{
+  if(typeof claude==="undefined"||!claude.use)return;
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.doc("data/users/"+id+"/fitmap");
+  const snap=await ref.get();
+  if(snap.exists){
+    const d=snap.data();
+    if(d&&Array.isArray(d.plan)&&d.plan.length===7){S={plan:d.plan.map(x=>({label:String((x&&x.label)||"").slice(0,24),groups:Array.isArray(x&&x.groups)?x.groups:[]})),done:(d.done&&typeof d.done==="object")?d.done:{}};migrate();
+      try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
+      renderAll();}
+  }
+  cloud=ref;
+  if(!snap.exists&&S.plan.some(p=>p.groups.length||p.label))save();
+}catch(e){}})();
+</script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
