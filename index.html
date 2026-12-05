@@ -522,6 +522,7 @@ function bkClean(o){
     if(es.length)log[k]=es});
   return{plan,done,log}}
 const bkMsg=t=>{$("bkmsg").textContent=t};
+if(typeof claude!=="undefined"&&claude&&claude.use)$("bk").hidden=true;
 $("bkout").onclick=()=>{try{
   const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log};
   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));
