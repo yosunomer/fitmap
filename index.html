@@ -60,7 +60,7 @@ header span{color:var(--mu);font-size:12px}
 .subs .chip{padding:7px 12px;font-size:13px}
 .sm{color:var(--acc);font-size:12px;margin:3px 0 0 14px}
 #sug{margin-top:10px}#sug h4{margin:0 0 6px;font-size:13px;color:var(--mu);font-weight:600}
-.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.vl{color:var(--tx);text-decoration:underline;text-decoration-color:#ffffff45;text-underline-offset:2px}.row{cursor:pointer}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
+.sg{font-size:13px;margin:5px 0;line-height:1.35}.sg b{color:var(--acc);font-weight:600}.vl{color:var(--tx);text-decoration:underline;text-decoration-color:#ffffff45;text-underline-offset:2px}.row{cursor:pointer}.stabs{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px;margin:0 0 8px}.stabs button{flex:1;padding:7px;border-radius:9px;color:var(--mu);font-size:13px;font-weight:600}.stabs button.on{background:var(--acc);color:#1a0d08}#wtabs{margin:2px 0 10px}#wtabs .stabs{margin:0;background:var(--panel)}.wsg{margin-top:6px}.wsg .sg{font-size:12px;color:var(--mu);margin:2px 0}.wsg .sg b{color:var(--tx)}
 .chip{padding:8px 13px;border-radius:20px;background:var(--panel2);color:var(--mu);font-size:14px;border:1px solid #ffffff10}
 .chip.on{background:var(--acc);color:#1a0d08;font-weight:600;border-color:var(--acc)}
 #rest{color:var(--mu);font-size:13px;margin:8px 2px 0}
@@ -96,6 +96,7 @@ header span{color:var(--mu);font-size:12px}
 .bar div i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .bar span:last-child{width:14px;text-align:right}
 </style>
+<div id="wtabs"></div>
 <div id="rows"></div>
 <div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
 <div class="att">3B model: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener">Z-Anatomy</a> ve BodyParts3D (DBCLS), CC BY-SA 4.0. Hazır dosyalar: DrMuratAltun/anatomi-simulatoru. Programın yalnızca bu tarayıcıda saklanır.</div>
@@ -160,15 +161,34 @@ $("wk").textContent=dateOf(0).getDate()+"."+(dateOf(0).getMonth()+1)+" – "+dat
 
 /* ---------- UI ---------- */
 const EX={
-g_ust:["Incline bench press","Incline dumbbell press"],g_orta:["Bench press","Dumbbell press"],g_alt:["Decline press","Paralel bar dips"],
-s_ust:["Shrug","Face pull"],s_lat:["Lat pulldown","Barfiks"],s_orta:["Seated cable row","Bent-over row"],s_bel:["Hyperextension","Deadlift"],
-o_on:["Shoulder press","Front raise"],o_yan:["Lateral raise","Upright row"],o_arka:["Reverse fly","Face pull"],
-b_uzun:["Incline dumbbell curl","Barbell curl"],b_kisa:["Preacher curl","Concentration curl"],
-t_uzun:["Overhead triceps extension","French press"],t_yan:["Triceps pushdown","Close-grip bench press"],
-k_duz:["Crunch","Bacak kaldırma","Plank"],k_yan:["Russian twist","Side plank"],
-l_on:["Squat","Leg press","Leg extension"],l_ic:["Adduktör makinesi","Sumo squat"],l_arka:["Romanian deadlift","Leg curl"],l_kalca:["Hip thrust","Lunge"],l_baldir:["Ayakta baldır","Oturarak baldır"],
-w_flex:["Wrist curl","Farmer's walk"],w_ext:["Reverse wrist curl","Reverse curl"]};
-function sugg(p){const r=[];STRUCT.forEach(([g,gn,subs])=>subs.forEach(([id,nm])=>{if(p.groups.includes(id)&&EX[id])r.push([nm,EX[id]])}));return r}
+g_ust:{ev:["Decline şınav (ayaklar yüksekte)","Pike şınav"],mk:["Incline chest press makinesi","Alt makaradan cable fly"],ag:["Incline bench press","Incline dumbbell press"]},
+g_orta:{ev:["Şınav (push-up)","Geniş şınav"],mk:["Chest press makinesi","Pec deck (butterfly)"],ag:["Bench press","Dumbbell press"]},
+g_alt:{ev:["Sandalye dips","Incline şınav (eller yüksekte)"],mk:["Decline chest press makinesi","Üst makaradan cable crossover"],ag:["Decline bench press","Decline dumbbell press"]},
+s_ust:{ev:["Sırt çantasıyla omuz silkme","Yüzüstü Y raise"],mk:["Smith machine shrug","Shrug makinesi"],ag:["Barbell shrug","Dumbbell shrug"]},
+s_lat:{ev:["Barfiks (pull-up)","Havlu ile row"],mk:["Lat pulldown","Assisted pull-up makinesi"],ag:["Tek kol dumbbell row","Dumbbell pullover"]},
+s_orta:{ev:["Masa altı row (inverted row)","Superman"],mk:["Seated cable row","Row makinesi"],ag:["Bent-over row","T-bar row"]},
+s_bel:{ev:["Superman","Bird dog"],mk:["Hyperextension (roman bench)","Back extension makinesi"],ag:["Deadlift","Good morning"]},
+o_on:{ev:["Pike şınav","Plank shoulder tap"],mk:["Shoulder press makinesi","Cable front raise"],ag:["Overhead press","Dumbbell shoulder press"]},
+o_yan:{ev:["Su şişesiyle lateral raise","Lastikle lateral raise"],mk:["Lateral raise makinesi","Cable lateral raise"],ag:["Dumbbell lateral raise","Upright row"]},
+o_arka:{ev:["Lastikle face pull","Yüzüstü reverse fly"],mk:["Reverse pec deck","Cable face pull"],ag:["Bent-over dumbbell reverse fly","Barbell rear delt row"]},
+b_uzun:{ev:["Havlu ile biceps curl","Chin-up (ters tutuş barfiks)"],mk:["Cable curl","Biceps curl makinesi"],ag:["Incline dumbbell curl","Barbell curl"]},
+b_kisa:{ev:["Dar tutuş chin-up","Lastikle concentration curl"],mk:["Preacher curl makinesi","Cable curl (geniş tutuş)"],ag:["Preacher curl","Concentration curl"]},
+t_uzun:{ev:["Sandalye dips","Sırt çantasıyla overhead extension"],mk:["Cable overhead extension","Dips makinesi"],ag:["Overhead dumbbell extension","French press"]},
+t_yan:{ev:["Diamond şınav","Dar şınav"],mk:["Triceps pushdown","Triceps extension makinesi"],ag:["Close-grip bench press","Skull crusher"]},
+w_flex:{ev:["Havlu sıkma","Su şişesiyle wrist curl"],mk:["Cable wrist curl","El sıkıştırma aleti (gripper)"],ag:["Barbell wrist curl","Farmer's walk"]},
+w_ext:{ev:["Su şişesiyle reverse wrist curl","Lastikle bilek açma"],mk:["Cable reverse wrist curl","Cable reverse curl"],ag:["Reverse wrist curl","Reverse curl"]},
+k_duz:{ev:["Crunch","Plank","Bacak kaldırma"],mk:["Ab crunch makinesi","Cable crunch"],ag:["Plakayla crunch","Ab wheel"]},
+k_yan:{ev:["Side plank","Bisiklet crunch"],mk:["Cable woodchop","Rotary torso makinesi"],ag:["Russian twist (ağırlıkla)","Suitcase carry"]},
+l_on:{ev:["Squat","Bulgar split squat"],mk:["Leg press","Leg extension"],ag:["Barbell squat","Goblet squat"]},
+l_ic:{ev:["Yan lunge","Sumo squat"],mk:["Adduktör makinesi","Cable adduction"],ag:["Dumbbell sumo squat","Cossack squat (ağırlıkla)"]},
+l_arka:{ev:["Nordic curl","Tek bacak glute bridge"],mk:["Seated leg curl","Lying leg curl"],ag:["Romanian deadlift","Stiff-leg deadlift"]},
+l_kalca:{ev:["Glute bridge","Donkey kick"],mk:["Hip thrust makinesi","Cable kickback"],ag:["Barbell hip thrust","Dumbbell lunge"]},
+l_baldir:{ev:["Ayakta baldır kaldırma","Tek bacak baldır kaldırma"],mk:["Seated calf raise makinesi","Leg press calf raise"],ag:["Dumbbell calf raise","Barbell calf raise"]}};
+let SUGTAB="ag";try{const t=localStorage.getItem("fitmap.tab");if(["ev","mk","ag"].includes(t))SUGTAB=t}catch(e){}
+function sugg(p){const r=[];STRUCT.forEach(([g,gn,subs])=>subs.forEach(([id,nm])=>{if(p.groups.includes(id)&&EX[id])r.push([nm,EX[id][SUGTAB]])}));return r}
+function mkTabs(){const d=document.createElement("div");d.className="stabs";
+  [["ev","Ev"],["mk","Makine"],["ag","Ağırlık"]].forEach(([k,n])=>{const b=document.createElement("button");b.className=SUGTAB===k?"on":"";b.textContent=n;
+    b.onclick=e=>{e.stopPropagation();SUGTAB=k;try{localStorage.setItem("fitmap.tab",k)}catch(_){}renderDay();renderWeek()};d.append(b)});return d}
 const VID=n=>"https://www.youtube.com/results?search_query="+encodeURIComponent(n+" nasıl yapılır");
 function sgRow(nm,l){const d=document.createElement("div");d.className="sg";const b=document.createElement("b");b.textContent=nm+": ";d.append(b);
   l.forEach((x,i)=>{if(i)d.append(document.createTextNode(" · "));const a=document.createElement("a");a.className="vl";a.href=VID(x);a.target="_blank";a.rel="noopener noreferrer";a.textContent="▶ "+x;a.onclick=e=>e.stopPropagation();d.append(a)});return d}
@@ -218,7 +238,7 @@ function renderDay(){
   });
   const sg=$("sug");sg.innerHTML="";
   const sl=sugg(p);
-  if(sl.length){const h=document.createElement("h4");h.textContent="Önerilen hareketler";sg.append(h);sl.forEach(([nm,l])=>sg.append(sgRow(nm,l)))}
+  if(sl.length){const h=document.createElement("h4");h.textContent="Önerilen hareketler";sg.append(h,mkTabs());sl.forEach(([nm,l])=>sg.append(sgRow(nm,l)))}
   $("rest").textContent=p.groups.length?"":"Kas seçilmedi → dinlenme günü";
   const dn=!!S.done[iso(dateOf(sel))];
   $("done").className=dn?"on":"";
@@ -226,6 +246,7 @@ function renderDay(){
   active=new Set(p.groups);
 }
 function renderWeek(){
+  const wt=$("wtabs");wt.innerHTML="";wt.append(mkTabs());
   const r=$("rows");r.innerHTML="";
   S.plan.forEach((p,i)=>{
     const b=document.createElement("div");b.className="row";b.setAttribute("role","button");b.tabIndex=0;
