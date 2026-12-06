@@ -100,10 +100,16 @@ header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10
 .bar div{flex:1;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
 .bar div i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .bar span:last-child{width:14px;text-align:right}
+#wtp{background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}#wtp h3{margin:0 0 10px;font-size:15px}
+.wtr{display:flex;gap:8px}.wtr input{flex:1;min-width:0;background:var(--panel2);color:var(--tx);border:1px solid var(--w14);border-radius:10px;padding:9px;font:inherit;font-size:14px}.wtr #wtk{max-width:90px}
+.wtr button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;font:inherit;font-weight:600}
+#wtmsg{color:var(--mu);font-size:12px;margin-top:6px;min-height:14px}#wtc svg{width:100%;height:auto;display:block;margin-top:6px}
+#wtl{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}#wtl span{background:var(--panel2);border-radius:8px;padding:4px 8px;font-size:12px;color:var(--mu)}#wtl b{color:var(--tx)}#wtl i{cursor:pointer;margin-left:6px;font-style:normal}
 </style>
 <div class="gbtns"><button id="genbtn">Kişiye özel program</button><button id="progbtn">Hazır programlar</button></div>
 <div id="wtabs"></div>
 <div id="rows"></div>
+<div id="wtp"><h3>Kilo takibi</h3><div class="wtr"><input id="wtd" type="date"><input id="wtk" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg"><button id="wtadd">Kaydet</button></div><div id="wtmsg"></div><div id="wtc"></div><div id="wtl"></div></div>
 <div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
 <div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div>
 <div id="bk"><h4>Dosya yedeği</h4><div class="bkr"><button id="bkout">Yedekle (dosya indir)</button><button id="bkin">Geri yükle</button><input id="bkfile" type="file" accept=".json,application/json" hidden></div><div id="bkmsg"></div></div>
@@ -167,10 +173,10 @@ const DAYS=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],DAYF=["Pazartesi","Salı
 /* ---------- veri ---------- */
 let S={plan:Array.from({length:7},()=>({label:"",groups:[]})),done:{}};
 try{const r=localStorage.getItem("fitmap.v1");if(r){const o=JSON.parse(r);if(o&&o.plan&&o.plan.length===7)S=o;if(!S.done)S.done={};if(!S.log||typeof S.log!=="object")S.log={}}}catch(e){}
-if(!S.log)S.log={};
+if(!S.log)S.log={};if(!S.wt||typeof S.wt!=="object")S.wt={};
 let cloud=null,cloudT=null;
 function save(){try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
-  if(cloud){clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await cloud.set({plan:S.plan,done:S.done,log:S.log})}catch(e){}},700)}}
+  if(cloud){clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await cloud.set({plan:S.plan,done:S.done,log:S.log,wt:S.wt})}catch(e){}},700)}}
 function migrate(){S.plan.forEach(p=>{p.groups=[...new Set((p.groups||[]).flatMap(toNew))]})}
 migrate();
 const now=new Date();
@@ -339,7 +345,7 @@ function renderWeek(){
     bs.append(d);
   });
 }
-function renderAll(){renderTabs();renderDay();renderWeek()}
+function renderAll(){renderTabs();renderDay();renderWeek();renderWt()}
 $("lbl").oninput=e=>{S.plan[sel].label=e.target.value;save();renderWeek()};
 $("done").onclick=()=>{const k=iso(dateOf(sel));S.done[k]?delete S.done[k]:S.done[k]=true;save();renderAll()};
 function showView(v){
@@ -521,13 +527,14 @@ function bkClean(o){
   const log={};if(o.log&&typeof o.log==="object")Object.keys(o.log).slice(0,5000).forEach(k=>{if(!ISOR.test(k)||!Array.isArray(o.log[k]))return;
     const es=o.log[k].slice(0,200).map(e=>({n:String((e&&e.n)||"").slice(0,40),kg:Math.min(999,Math.max(0,+(e&&e.kg)||0)),r:Math.min(999,Math.round(+(e&&e.r)||0)),s:Math.min(99,Math.max(1,Math.round(+(e&&e.s)||1)))})).filter(e=>e.n&&e.r>=1);
     if(es.length)log[k]=es});
-  return{plan,done,log}}
+  return{plan,done,log,wt:wtClean(o.wt)}}
+function wtClean(w){const r={};if(w&&typeof w==="object")Object.keys(w).slice(0,5000).forEach(k=>{const v=+w[k];if(ISOR.test(k)&&v>=20&&v<=400)r[k]=Math.round(v*10)/10});return r}
 const bkMsg=t=>{$("bkmsg").textContent=t};
 let DL=null;
 if(typeof claude!=="undefined"&&claude&&claude.use){$("bk").hidden=true;
   (async()=>{try{DL=await claude.use("downloads");if(DL)$("bk").hidden=false}catch(e){}})()}
 $("bkout").onclick=async()=>{try{
-  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log};
+  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt};
   if(DL){try{await DL.save({filename:"fitmap-yedek-"+iso(new Date())+".json",data:JSON.stringify(d)});bkMsg("Yedek dosyası kaydedildi.")}catch(e){bkMsg(e&&e.code==="declined"?"İptal edildi.":"Yedek kaydedilemedi.")}return}
   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download="fitmap-yedek-"+iso(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
@@ -540,19 +547,43 @@ $("bkfile").onchange=async()=>{const f=$("bkfile").files[0];if(!f)return;
     bkMsg("Dosya okundu: "+c.plan.filter(p=>p.groups.length).length+" antrenman günü, "+Object.keys(c.done).length+" tamamlanan gün, "+Object.keys(c.log).length+" günlük kayıt. Onaylarsan mevcut verinin yerine geçer.")}
   catch(e){bkMsg("Dosya okunamadı.")}};
 $("bkin").onclick=()=>{
-  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
+  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log,wt:bkAsk.wt};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
   $("bkfile").value="";$("bkfile").click()};
+/* ---------- kilo takibi ---------- */
+$("wtd").value=iso(new Date());
+const wtF=k=>{const [y,m,d]=k.split("-");return d+"."+m};
+function renderWt(){
+  const ks=Object.keys(S.wt).sort(),c=$("wtc");
+  if(ks.length<2){c.innerHTML="";}
+  else{
+    const W=340,H=170,L=34,R=10,T=12,B=24,v=ks.map(k=>S.wt[k]);
+    let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<2){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo=Math.floor(lo-pad);hi=Math.ceil(hi+pad);
+    const t0=new Date(ks[0]).getTime(),t1=new Date(ks[ks.length-1]).getTime()||t0+1,sp=Math.max(t1-t0,1);
+    const X=k=>L+(new Date(k).getTime()-t0)/sp*(W-L-R),Y=x=>T+(hi-x)/(hi-lo)*(H-T-B);
+    let g="";for(let i=0;i<=3;i++){const val=lo+(hi-lo)*i/3,y=Y(val);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--w14)"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mu)">${Math.round(val*10)/10}</text>`}
+    const pts=ks.map(k=>X(k)+","+Y(S.wt[k])).join(" ");
+    const dots=ks.map(k=>`<circle cx="${X(k)}" cy="${Y(S.wt[k])}" r="3.5" fill="var(--acc)"/>`).join("");
+    const lab=`<text x="${L}" y="${H-6}" font-size="10" fill="var(--mu)">${wtF(ks[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mu)">${wtF(ks[ks.length-1])}</text>`;
+    c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilo grafiği">${g}<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${dots}${lab}</svg>`}
+  const l=$("wtl");l.innerHTML="";
+  ks.slice(-8).reverse().forEach(k=>{const sp=document.createElement("span");sp.innerHTML=`${wtF(k)} <b>${S.wt[k]}</b>`;const x=document.createElement("i");x.textContent="✕";x.title="Sil";x.onclick=()=>{delete S.wt[k];save();renderWt();$("wtmsg").textContent="Kayıt silindi."};sp.append(x);l.append(sp)});
+  if(ks.length>=2){const d=Math.round((S.wt[ks[ks.length-1]]-S.wt[ks[0]])*10)/10;if(!$("wtmsg").textContent)$("wtmsg").textContent="İlk kayıttan beri: "+(d>0?"+":"")+d+" kg"}
+}
+$("wtadd").onclick=()=>{const d=$("wtd").value,v=Math.round(parseFloat(String($("wtk").value).replace(",","."))*10)/10;
+  if(!ISOR.test(d)){$("wtmsg").textContent="Tarih seç.";return}
+  if(!(v>=20&&v<=400)){$("wtmsg").textContent="Geçerli bir kilo gir (20-400).";return}
+  S.wt[d]=v;save();$("wtk").value="";$("wtmsg").textContent="";renderWt();$("wtmsg").textContent=d+" için "+v+" kg kaydedildi."};
 /* ---------- hızlı yedek (tek yuva) ---------- */
 const SNAPK="fitmap.snap";let bqAsk=false;
 const bqMsg=t=>{$("bqmsg").textContent=t};
 function snapGet(){try{const o=JSON.parse(localStorage.getItem(SNAPK)||"null");if(!o)return null;const c=bkClean(o);return c?{t:String(o.t||""),c}:null}catch(e){return null}}
 function snapInfo(){const x=snapGet();bqMsg(x?"Son hızlı yedek: "+(x.t?new Date(x.t).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):"tarih yok"):"Henüz hızlı yedek yok.")}
 $("bqsave").onclick=()=>{bqAsk=false;$("bqload").textContent="Geri yükle";
-  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log}));bqMsg("Hızlı yedek alındı, eski yedeğin yerine geçti.");snapInfo()}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
+  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt}));bqMsg("Hızlı yedek alındı, eski yedeğin yerine geçti.");snapInfo()}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
 $("bqload").onclick=()=>{const x=snapGet();
   if(!x){bqMsg("Henüz hızlı yedek yok.");return}
   if(!bqAsk){bqAsk=true;$("bqload").textContent="Mevcut veri silinecek, onayla";return}
-  S={plan:x.c.plan,done:x.c.done,log:x.c.log};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
+  S={plan:x.c.plan,done:x.c.done,log:x.c.log,wt:x.c.wt};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
 snapInfo();
 renderAll();resize();requestAnimationFrame(loop);
 (async()=>{try{
@@ -564,7 +595,7 @@ renderAll();resize();requestAnimationFrame(loop);
   const snap=await ref.get();
   if(snap.exists){
     const d=snap.data();
-    if(d&&Array.isArray(d.plan)&&d.plan.length===7){S={plan:d.plan.map(x=>({label:String((x&&x.label)||"").slice(0,24),groups:Array.isArray(x&&x.groups)?x.groups:[]})),done:(d.done&&typeof d.done==="object")?d.done:{},log:(d.log&&typeof d.log==="object")?d.log:{}};migrate();
+    if(d&&Array.isArray(d.plan)&&d.plan.length===7){S={plan:d.plan.map(x=>({label:String((x&&x.label)||"").slice(0,24),groups:Array.isArray(x&&x.groups)?x.groups:[]})),done:(d.done&&typeof d.done==="object")?d.done:{},log:(d.log&&typeof d.log==="object")?d.log:{},wt:wtClean(d.wt)};migrate();
       try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
       renderAll();}
   }
