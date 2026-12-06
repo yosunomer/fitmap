@@ -105,11 +105,20 @@ header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10
 .wtr button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;font:inherit;font-weight:600}
 #wtmsg{color:var(--mu);font-size:12px;margin-top:6px;min-height:14px}#wtc svg{width:100%;height:auto;display:block;margin-top:6px}
 #wtl{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}#wtl span{background:var(--panel2);border-radius:8px;padding:4px 8px;font-size:12px;color:var(--mu)}#wtl b{color:var(--tx)}#wtl i{cursor:pointer;margin-left:6px;font-style:normal}
+#pfp,#cdp{background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}#pfp h3,#cdp h3{margin:0 0 10px;font-size:15px}
+.pfg,.cdr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfg label,.cdr label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
+#pfp input,#pfp select,#cdp input{background:var(--panel2);color:var(--tx);border:1px solid var(--w14);border-radius:10px;padding:9px;font:inherit;font-size:14px;min-width:0}
+.cdr #cdd{grid-column:1/-1}#cdpre{color:var(--mu);font-size:13px;margin:8px 0;min-height:18px}#cdpre b{color:var(--acc)}
+#cdadd{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;width:100%}
+#pfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#pfo div{background:var(--panel2);border-radius:10px;padding:10px}#pfo small{display:block;color:var(--mu);font-size:11px}#pfo b{font-size:17px}.pfn{grid-column:1/-1;color:var(--mu);font-size:12px}
+#cdl{margin-top:8px;display:flex;flex-direction:column;gap:6px}#cdl div{background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}#cdl b{color:var(--tx)}#cdl i{cursor:pointer;font-style:normal;margin-left:8px}
 </style>
 <div class="gbtns"><button id="genbtn">Kişiye özel program</button><button id="progbtn">Hazır programlar</button></div>
 <div id="wtabs"></div>
 <div id="rows"></div>
 <div id="wtp"><h3>Kilo takibi</h3><div class="wtr"><input id="wtd" type="date"><input id="wtk" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg"><button id="wtadd">Kaydet</button></div><div id="wtmsg"></div><div id="wtc"></div><div id="wtl"></div></div>
+<div id="pfp"><h3>Günlük ihtiyaç</h3><div class="pfg"><label>Boy (cm)<input id="pfh" type="number" inputmode="numeric" min="100" max="250"></label><label>Yaş<input id="pfa" type="number" inputmode="numeric" min="10" max="100"></label><label>Cinsiyet<select id="pfg"><option value="e">Erkek</option><option value="k">Kadın</option></select></label><label>Aktivite<select id="pfc"><option value="1.2">Az hareketli</option><option value="1.375">Hafif (1-3 gün spor)</option><option value="1.55">Orta (3-5 gün)</option><option value="1.725">Yoğun (6-7 gün)</option></select></label></div><div id="pfo"></div></div>
+<div id="cdp"><h3>Kardiyo kalori</h3><div class="cdr"><input id="cdd" type="date"><label>Süre (dk)<input id="cdm" type="number" inputmode="decimal" min="1" max="600"></label><label>Hız (km/sa)<input id="cdv" type="number" inputmode="decimal" step="0.1" min="1" max="25"></label><label>Eğim (%)<input id="cde" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="0"></label></div><div id="cdpre"></div><button id="cdadd">Kaydet</button><div id="cdl"></div></div>
 <div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
 <div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div>
 <div id="bk"><h4>Dosya yedeği</h4><div class="bkr"><button id="bkout">Yedekle (dosya indir)</button><button id="bkin">Geri yükle</button><input id="bkfile" type="file" accept=".json,application/json" hidden></div><div id="bkmsg"></div></div>
@@ -173,10 +182,10 @@ const DAYS=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],DAYF=["Pazartesi","Salı
 /* ---------- veri ---------- */
 let S={plan:Array.from({length:7},()=>({label:"",groups:[]})),done:{}};
 try{const r=localStorage.getItem("fitmap.v1");if(r){const o=JSON.parse(r);if(o&&o.plan&&o.plan.length===7)S=o;if(!S.done)S.done={};if(!S.log||typeof S.log!=="object")S.log={}}}catch(e){}
-if(!S.log)S.log={};if(!S.wt||typeof S.wt!=="object")S.wt={};
+if(!S.log)S.log={};if(!S.wt||typeof S.wt!=="object")S.wt={};if(!S.pf||typeof S.pf!=="object")S.pf={};if(!S.cd||typeof S.cd!=="object")S.cd={};
 let cloud=null,cloudT=null;
 function save(){try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
-  if(cloud){clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await cloud.set({plan:S.plan,done:S.done,log:S.log,wt:S.wt})}catch(e){}},700)}}
+  if(cloud){clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await cloud.set({plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd})}catch(e){}},700)}}
 function migrate(){S.plan.forEach(p=>{p.groups=[...new Set((p.groups||[]).flatMap(toNew))]})}
 migrate();
 const now=new Date();
@@ -345,7 +354,7 @@ function renderWeek(){
     bs.append(d);
   });
 }
-function renderAll(){renderTabs();renderDay();renderWeek();renderWt()}
+function renderAll(){renderTabs();renderDay();renderWeek();renderFit()}
 $("lbl").oninput=e=>{S.plan[sel].label=e.target.value;save();renderWeek()};
 $("done").onclick=()=>{const k=iso(dateOf(sel));S.done[k]?delete S.done[k]:S.done[k]=true;save();renderAll()};
 function showView(v){
@@ -527,14 +536,16 @@ function bkClean(o){
   const log={};if(o.log&&typeof o.log==="object")Object.keys(o.log).slice(0,5000).forEach(k=>{if(!ISOR.test(k)||!Array.isArray(o.log[k]))return;
     const es=o.log[k].slice(0,200).map(e=>({n:String((e&&e.n)||"").slice(0,40),kg:Math.min(999,Math.max(0,+(e&&e.kg)||0)),r:Math.min(999,Math.round(+(e&&e.r)||0)),s:Math.min(99,Math.max(1,Math.round(+(e&&e.s)||1)))})).filter(e=>e.n&&e.r>=1);
     if(es.length)log[k]=es});
-  return{plan,done,log,wt:wtClean(o.wt)}}
+  return{plan,done,log,wt:wtClean(o.wt),pf:pfClean(o.pf),cd:cdClean(o.cd)}}
+function pfClean(p){const r={};if(p&&typeof p==="object"){const h=+p.h,a=+p.a;if(h>=100&&h<=250)r.h=Math.round(h);if(a>=10&&a<=100)r.a=Math.round(a);r.g=p.g==="k"?"k":"e";const c=+p.c;if([1.2,1.375,1.55,1.725].includes(c))r.c=c}return r}
+function cdClean(c){const r={};if(c&&typeof c==="object")Object.keys(c).slice(0,5000).forEach(k=>{if(!ISOR.test(k)||!Array.isArray(c[k]))return;const es=c[k].slice(0,20).map(x=>({m:Math.round(+(x&&x.m)||0),v:Math.round((+(x&&x.v)||0)*10)/10,e:Math.round((+(x&&x.e)||0)*10)/10,k:Math.round(+(x&&x.k)||0)})).filter(x=>x.m>=1&&x.m<=600&&x.v>=1&&x.v<=25&&x.e>=0&&x.e<=30&&x.k>=0&&x.k<=5000);if(es.length)r[k]=es});return r}
 function wtClean(w){const r={};if(w&&typeof w==="object")Object.keys(w).slice(0,5000).forEach(k=>{const v=+w[k];if(ISOR.test(k)&&v>=20&&v<=400)r[k]=Math.round(v*10)/10});return r}
 const bkMsg=t=>{$("bkmsg").textContent=t};
 let DL=null;
 if(typeof claude!=="undefined"&&claude&&claude.use){$("bk").hidden=true;
   (async()=>{try{DL=await claude.use("downloads");if(DL)$("bk").hidden=false}catch(e){}})()}
 $("bkout").onclick=async()=>{try{
-  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt};
+  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd};
   if(DL){try{await DL.save({filename:"fitmap-yedek-"+iso(new Date())+".json",data:JSON.stringify(d)});bkMsg("Yedek dosyası kaydedildi.")}catch(e){bkMsg(e&&e.code==="declined"?"İptal edildi.":"Yedek kaydedilemedi.")}return}
   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download="fitmap-yedek-"+iso(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
@@ -547,7 +558,7 @@ $("bkfile").onchange=async()=>{const f=$("bkfile").files[0];if(!f)return;
     bkMsg("Dosya okundu: "+c.plan.filter(p=>p.groups.length).length+" antrenman günü, "+Object.keys(c.done).length+" tamamlanan gün, "+Object.keys(c.log).length+" günlük kayıt. Onaylarsan mevcut verinin yerine geçer.")}
   catch(e){bkMsg("Dosya okunamadı.")}};
 $("bkin").onclick=()=>{
-  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log,wt:bkAsk.wt};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
+  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log,wt:bkAsk.wt,pf:bkAsk.pf,cd:bkAsk.cd};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
   $("bkfile").value="";$("bkfile").click()};
 /* ---------- kilo takibi ---------- */
 $("wtd").value=iso(new Date());
@@ -566,24 +577,51 @@ function renderWt(){
     const lab=`<text x="${L}" y="${H-6}" font-size="10" fill="var(--mu)">${wtF(ks[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mu)">${wtF(ks[ks.length-1])}</text>`;
     c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilo grafiği">${g}<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${dots}${lab}</svg>`}
   const l=$("wtl");l.innerHTML="";
-  ks.slice(-8).reverse().forEach(k=>{const sp=document.createElement("span");sp.innerHTML=`${wtF(k)} <b>${S.wt[k]}</b>`;const x=document.createElement("i");x.textContent="✕";x.title="Sil";x.onclick=()=>{delete S.wt[k];save();renderWt();$("wtmsg").textContent="Kayıt silindi."};sp.append(x);l.append(sp)});
+  ks.slice(-8).reverse().forEach(k=>{const sp=document.createElement("span");sp.innerHTML=`${wtF(k)} <b>${S.wt[k]}</b>`;const x=document.createElement("i");x.textContent="✕";x.title="Sil";x.onclick=()=>{delete S.wt[k];save();renderFit();$("wtmsg").textContent="Kayıt silindi."};sp.append(x);l.append(sp)});
   if(ks.length>=2){const d=Math.round((S.wt[ks[ks.length-1]]-S.wt[ks[0]])*10)/10;if(!$("wtmsg").textContent)$("wtmsg").textContent="İlk kayıttan beri: "+(d>0?"+":"")+d+" kg"}
 }
 $("wtadd").onclick=()=>{const d=$("wtd").value,v=Math.round(parseFloat(String($("wtk").value).replace(",","."))*10)/10;
   if(!ISOR.test(d)){$("wtmsg").textContent="Tarih seç.";return}
   if(!(v>=20&&v<=400)){$("wtmsg").textContent="Geçerli bir kilo gir (20-400).";return}
-  S.wt[d]=v;save();$("wtk").value="";$("wtmsg").textContent="";renderWt();$("wtmsg").textContent=d+" için "+v+" kg kaydedildi."};
+  S.wt[d]=v;save();$("wtk").value="";$("wtmsg").textContent="";renderFit();$("wtmsg").textContent=d+" için "+v+" kg kaydedildi."};
+/* ---------- ihtiyaç & kardiyo ---------- */
+$("cdd").value=iso(new Date());
+function wtAt(d){const ks=Object.keys(S.wt).sort();if(!ks.length)return 0;let r=ks[ks.length-1];for(const k of ks)if(k<=d)r=k;return S.wt[r]}
+function kcalCardio(kg,m,v,e){const sp=v*1000/60,g=e/100;const vo2=v<=7?0.1*sp+1.8*sp*g+3.5:0.2*sp+0.9*sp*g+3.5;return Math.round(vo2*kg/1000*5*m)}
+function pfNeed(){const p=S.pf,kg=wtAt("9999-12-31");if(!kg||!p.h||!p.a)return null;
+  const bmr=10*kg+6.25*p.h-5*p.a+(p.g==="k"?-161:5);const tdee=bmr*(p.c||1.2);return{kg,bmr:Math.round(bmr),tdee:Math.round(tdee),bki:kg/Math.pow(p.h/100,2),su:Math.round(kg*0.035*10)/10}}
+function renderPf(){const p=S.pf;["pfh","pfa"].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=p[i?"a":"h"]||""});$("pfg").value=p.g||"e";$("pfc").value=String(p.c||1.2);
+  const n=pfNeed(),o=$("pfo");
+  if(!n){o.innerHTML='<div class="pfn">Boy, yaş girip yukarıda en az bir kilo kaydı ekle; ihtiyaçların burada çıkar.</div>';return}
+  const td=iso(new Date()),cm=(S.cd[td]||[]).reduce((a,x)=>a+x.m,0),ck=(S.cd[td]||[]).reduce((a,x)=>a+x.k,0);
+  const su=Math.round((n.su+cm*0.012)*10)/10;
+  o.innerHTML=`<div><small>Günlük kalori (kilo korumak için)</small><b>${n.tdee} kcal</b></div><div><small>Bazal metabolizma</small><b>${n.bmr} kcal</b></div><div><small>Su ihtiyacı${cm?" (bugünkü kardiyo dahil)":""}</small><b>${su} L</b></div><div><small>Vücut kitle indeksi</small><b>${n.bki.toFixed(1)}</b></div><div><small>Kilo verme (-500, en az bazal)</small><b>${Math.max(n.tdee-500,n.bmr)} kcal</b></div><div><small>Bugün kardiyo</small><b>${ck} kcal</b></div><div class="pfn">Tahmini değerler (Mifflin-St Jeor). Kilo olarak en son kaydın (${n.kg} kg) kullanılır.</div>`}
+function pfSave(){S.pf={h:Math.round(+$("pfh").value)||0,a:Math.round(+$("pfa").value)||0,g:$("pfg").value,c:+$("pfc").value||1.2};save();renderPf()}
+["pfh","pfa","pfg","pfc"].forEach(id=>$(id).addEventListener("change",pfSave));["pfh","pfa"].forEach(id=>$(id).addEventListener("input",pfSave));
+function cdVals(){return{m:+$("cdm").value,v:+$("cdv").value,e:+($("cde").value||0)}}
+function cdPre(){const{m,v,e}=cdVals(),d=$("cdd").value,kg=wtAt(d||"9999-12-31");
+  if(!(m>0&&v>0)){$("cdpre").textContent="";return}
+  if(!kg){$("cdpre").textContent="Önce yukarıdan bir kilo kaydı ekle.";return}
+  $("cdpre").innerHTML=`Tahmini yakım: <b>${kcalCardio(kg,m,v,e)} kcal</b> (${kg} kg, ${v<=7?"yürüyüş":"koşu"})`}
+["cdd","cdm","cdv","cde"].forEach(id=>$(id).addEventListener("input",cdPre));
+$("cdadd").onclick=()=>{const{m,v,e}=cdVals(),d=$("cdd").value,kg=wtAt(d||"9999-12-31");
+  if(!ISOR.test(d)||!(m>=1&&m<=600)||!(v>=1&&v<=25)||!(e>=0&&e<=30)){$("cdpre").textContent="Tarih, süre (1-600 dk), hız (1-25) ve eğim (0-30) gir.";return}
+  if(!kg){$("cdpre").textContent="Önce yukarıdan bir kilo kaydı ekle.";return}
+  (S.cd[d]=S.cd[d]||[]).push({m:Math.round(m),v:Math.round(v*10)/10,e:Math.round(e*10)/10,k:kcalCardio(kg,m,v,e)});save();$("cdm").value="";renderPf();renderCd()};
+function renderCd(){const l=$("cdl");l.innerHTML="";const all=[];Object.keys(S.cd).sort().forEach(d=>S.cd[d].forEach((x,i)=>all.push([d,i,x])));
+  all.slice(-6).reverse().forEach(([d,i,x])=>{const r=document.createElement("div");r.innerHTML=`<span>${wtF(d)} · ${x.m} dk · ${x.v} km/sa · %${x.e}</span><span><b>${x.k} kcal</b></span>`;const c=document.createElement("i");c.textContent="✕";c.onclick=()=>{S.cd[d].splice(i,1);if(!S.cd[d].length)delete S.cd[d];save();renderPf();renderCd()};r.lastChild.append(c);l.append(r)});cdPre()}
+function renderFit(){renderWt();renderPf();renderCd()}
 /* ---------- hızlı yedek (tek yuva) ---------- */
 const SNAPK="fitmap.snap";let bqAsk=false;
 const bqMsg=t=>{$("bqmsg").textContent=t};
 function snapGet(){try{const o=JSON.parse(localStorage.getItem(SNAPK)||"null");if(!o)return null;const c=bkClean(o);return c?{t:String(o.t||""),c}:null}catch(e){return null}}
 function snapInfo(){const x=snapGet();bqMsg(x?"Son hızlı yedek: "+(x.t?new Date(x.t).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):"tarih yok"):"Henüz hızlı yedek yok.")}
 $("bqsave").onclick=()=>{bqAsk=false;$("bqload").textContent="Geri yükle";
-  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt}));bqMsg("Hızlı yedek alındı, eski yedeğin yerine geçti.");snapInfo()}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
+  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd}));bqMsg("Hızlı yedek alındı, eski yedeğin yerine geçti.");snapInfo()}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
 $("bqload").onclick=()=>{const x=snapGet();
   if(!x){bqMsg("Henüz hızlı yedek yok.");return}
   if(!bqAsk){bqAsk=true;$("bqload").textContent="Mevcut veri silinecek, onayla";return}
-  S={plan:x.c.plan,done:x.c.done,log:x.c.log,wt:x.c.wt};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
+  S={plan:x.c.plan,done:x.c.done,log:x.c.log,wt:x.c.wt,pf:x.c.pf,cd:x.c.cd};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
 snapInfo();
 renderAll();resize();requestAnimationFrame(loop);
 (async()=>{try{
@@ -595,7 +633,7 @@ renderAll();resize();requestAnimationFrame(loop);
   const snap=await ref.get();
   if(snap.exists){
     const d=snap.data();
-    if(d&&Array.isArray(d.plan)&&d.plan.length===7){S={plan:d.plan.map(x=>({label:String((x&&x.label)||"").slice(0,24),groups:Array.isArray(x&&x.groups)?x.groups:[]})),done:(d.done&&typeof d.done==="object")?d.done:{},log:(d.log&&typeof d.log==="object")?d.log:{},wt:wtClean(d.wt)};migrate();
+    if(d&&Array.isArray(d.plan)&&d.plan.length===7){S={plan:d.plan.map(x=>({label:String((x&&x.label)||"").slice(0,24),groups:Array.isArray(x&&x.groups)?x.groups:[]})),done:(d.done&&typeof d.done==="object")?d.done:{},log:(d.log&&typeof d.log==="object")?d.log:{},wt:wtClean(d.wt),pf:pfClean(d.pf),cd:cdClean(d.cd)};migrate();
       try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}
       renderAll();}
   }
