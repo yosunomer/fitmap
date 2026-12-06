@@ -361,16 +361,16 @@ function showView(v){
   $("viewDay").style.display=v==="Day"?"flex":"none";
   $("viewWeek").style.display=v==="Week"?"block":"none";
   $("nDay").className=v==="Day"?"sel":"";$("nWeek").className=v==="Week"?"sel":"";
-  if(v==="Day")requestAnimationFrame(resize);
+  viewDay=v==="Day";if(viewDay){dirty=true;requestAnimationFrame(resize)}
 }
 $("nDay").onclick=()=>showView("Day");$("nWeek").onclick=()=>showView("Week");
 
 /* ---------- 3D model (WebGL) ---------- */
 let active=new Set();
 const cv=$("gl");
-const gl=cv.getContext("webgl2",{antialias:true,alpha:true})||cv.getContext("webgl",{antialias:true,alpha:true});
+const gl=cv.getContext("webgl2",{antialias:true,alpha:true,powerPreference:"high-performance"})||cv.getContext("webgl",{antialias:true,alpha:true,powerPreference:"high-performance"});
 let yaw=0,tilt=.1,targetYaw=null,auto=false,drag=false,lastX=0,lastY=0,vel=0,dist=37,aspect=1;
-let prog,L={},groups=[],sph=null,loaded=false;
+let prog,L={},groups=[],sph=null,loaded=false,dirty=true,viewDay=true,G2=false,lastSig="",lastDraw=0;
 function persp(fovy,asp,n,f){const t=1/Math.tan(fovy/2);return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0])}
 function mul3(a,b){const r=new Array(9);for(let c=0;c<3;c++)for(let w=0;w<3;w++){let s=0;for(let k=0;k<3;k++)s+=a[k*3+w]*b[c*3+k];r[c*3+w]=s}return r}
 function viewM(){
@@ -390,25 +390,31 @@ if(!gl){$("hint").textContent="WebGL desteklenmiyor"}else{
   gl.enableVertexAttribArray(L.aPos);gl.enableVertexAttribArray(L.aN);
   if(!(typeof WebGL2RenderingContext!=="undefined"&&gl instanceof WebGL2RenderingContext))gl.getExtension("OES_element_index_uint");
   const buf=(t,d)=>{const o=gl.createBuffer();gl.bindBuffer(t,o);gl.bufferData(t,d,gl.STATIC_DRAW);return o};
+  G2=typeof WebGL2RenderingContext!=="undefined"&&gl instanceof WebGL2RenderingContext;
+  const mkVao=m=>{if(!G2)return null;const v=gl.createVertexArray();gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.enableVertexAttribArray(L.aPos);gl.vertexAttribPointer(L.aPos,4,gl.SHORT,true,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.n);gl.enableVertexAttribArray(L.aN);gl.vertexAttribPointer(L.aN,4,gl.BYTE,true,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.bindVertexArray(null);return v};
   // birim küre (kafa + zemin)
   {const LAT=16,LON=24,p=[],n=[],ix=[];
    for(let i=0;i<=LAT;i++){const t=i*Math.PI/LAT;for(let j=0;j<=LON;j++){const f=j*2*Math.PI/LON;const x=Math.sin(t)*Math.cos(f),y=Math.cos(t),z=Math.sin(t)*Math.sin(f);p.push(Math.round(x*32767),Math.round(y*32767),Math.round(z*32767),0);n.push(Math.round(x*127),Math.round(y*127),Math.round(z*127),0)}}
    for(let i=0;i<LAT;i++)for(let j=0;j<LON;j++){const a=i*(LON+1)+j,b=a+LON+1;ix.push(a,b,a+1,b,b+1,a+1)}
-   sph={p:buf(gl.ARRAY_BUFFER,new Int16Array(p)),n:buf(gl.ARRAY_BUFFER,new Int8Array(n)),i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix)),cnt:ix.length}}
+   sph={p:buf(gl.ARRAY_BUFFER,new Int16Array(p)),n:buf(gl.ARRAY_BUFFER,new Int8Array(n)),i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix)),cnt:ix.length};sph.v=mkVao(sph)}
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
   Promise.resolve().then(()=>{const bin=atob(window.MUSCLES_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}).then(ab=>{
     META.g.forEach(g=>{groups.push({id:g.id,cnt:g.i,
       p:buf(gl.ARRAY_BUFFER,new Int16Array(ab.slice(g.p,g.p+g.v*8))),
       n:buf(gl.ARRAY_BUFFER,new Int8Array(ab.slice(g.n,g.n+g.v*4))),
-      i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ab.slice(g.x,g.x+g.i*4)))})});
-    loaded=true;$("hint").textContent="sürükle: 360° döndür";
+      i:buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ab.slice(g.x,g.x+g.i*4)))});groups[groups.length-1].v=mkVao(groups[groups.length-1])});
+    loaded=true;dirty=true;$("hint").textContent="sürükle: 360° döndür";
   }).catch(()=>{$("hint").textContent="Model dosyası yüklenemedi"});
   $("hint").textContent="Model yükleniyor…";
 }
 function drawMesh(m,c,h,col,em){
+  if(m.v)gl.bindVertexArray(m.v);else{
   gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.vertexAttribPointer(L.aPos,4,gl.SHORT,true,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,m.n);gl.vertexAttribPointer(L.aN,4,gl.BYTE,true,0,0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);}
   gl.uniform3f(L.uC,c[0],c[1],c[2]);gl.uniform3f(L.uH,h[0],h[1],h[2]);
   gl.uniform3f(L.uCol,col[0],col[1],col[2]);gl.uniform1f(L.uEm,em);
   gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_INT,0);
@@ -421,23 +427,22 @@ function applyTheme(t){LIGHT=t==="light";document.documentElement.setAttribute("
   const b=document.getElementById("thm");if(b)b.onclick=()=>{const n=LIGHT?"dark":"light";applyTheme(n);try{localStorage.setItem("fitmap.theme",n)}catch(e){}}})();
 function draw(t){
   if(!gl)return;
-  gl.viewport(0,0,cv.width,cv.height);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(L.uP,false,persp(.55,aspect,1,120));
   gl.uniformMatrix3fv(L.uV,false,viewM());
-  gl.uniform3f(L.uPivot,0,9.6,0);gl.uniform1f(L.uDist,dist);
   const pulse=.5+.5*Math.sin(t*.004);
   drawMesh(sph,[0,-.05,0],[4.2,.05,4.2],LIGHT?[.80,.83,.89]:[.11,.13,.18],0);
   for(const g of groups){
     const gr=BUF[g.id],on=!!gr&&active.has(gr);
-    drawMesh({p:g.p,n:g.n,i:g.i,cnt:g.cnt},META.c,META.h,on?[1,.42,.24]:gr?[.47,.50,.60]:[.33,.36,.44],on?.4+.6*pulse:0);
+    drawMesh(g,META.c,META.h,on?[1,.42,.24]:gr?[.47,.50,.60]:[.33,.36,.44],on?.4+.6*pulse:0);
   }
 }
 function resize(){
-  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);
   if(r.width<2)return;
   cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);aspect=r.width/r.height;
   dist=aspect<.5?37*.5/aspect:37;
+  if(gl&&prog){gl.viewport(0,0,cv.width,cv.height);gl.uniformMatrix4fv(L.uP,false,persp(.55,aspect,1,120));gl.uniform3f(L.uPivot,0,9.6,0);gl.uniform1f(L.uDist,dist)}
+  dirty=true;
 }
 window.addEventListener("resize",resize);
 const TWO=Math.PI*2;
@@ -445,18 +450,24 @@ function snap(base){targetYaw=Math.round((yaw-base)/TWO)*TWO+base;auto=false;$("
 $("bF").onclick=()=>snap(0);$("bB").onclick=()=>snap(Math.PI);
 $("bR").onclick=()=>{auto=!auto;targetYaw=null;$("bR").className=auto?"on":""};
 cv.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;vel=0;targetYaw=null;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx*.012;vel=dx*.012;tilt=Math.max(-.5,Math.min(.6,tilt+dy*.005))});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;dirty=true;yaw+=dx*.012;vel=dx*.012;tilt=Math.max(-.5,Math.min(.6,tilt+dy*.005))});
 const up=()=>{drag=false;};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 let prev=0;
 function loop(t){
+  requestAnimationFrame(loop);
   const dt=Math.min(t-prev,50);prev=t;
+  if(!viewDay||!gl)return;
   if(!drag){
-    if(targetYaw!==null){yaw+=(targetYaw-yaw)*.14;if(Math.abs(targetYaw-yaw)<.003){yaw=targetYaw;targetYaw=null}}
-    else if(Math.abs(vel)>.0005){yaw+=vel;vel*=.94}
-    else if(auto)yaw+=.0035*dt/16;
+    if(targetYaw!==null){yaw+=(targetYaw-yaw)*.14;if(Math.abs(targetYaw-yaw)<.003){yaw=targetYaw;targetYaw=null}dirty=true}
+    else if(Math.abs(vel)>.0005){yaw+=vel;vel*=.94;dirty=true}
+    else if(auto){yaw+=.0035*dt/16;dirty=true}
   }
-  draw(t);requestAnimationFrame(loop);
+  const sig=LIGHT+"|"+[...active].join();
+  if(sig!==lastSig){lastSig=sig;dirty=true}
+  if(!dirty&&active.size&&t-lastDraw>33)dirty=true; /* vurgulu kaslar: ~30 fps nabız */
+  if(!dirty)return;
+  dirty=false;lastDraw=t;draw(t);
 }
 /* ---------- program oluşturucu ---------- */
 const GDAYS={2:[1,4],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
