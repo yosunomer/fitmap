@@ -602,12 +602,16 @@ function wtAt(d){const ks=Object.keys(S.wt).sort();if(!ks.length)return 0;let r=
 function kcalCardio(kg,m,v,e){const sp=v*1000/60,g=e/100;const vo2=v<=7?0.1*sp+1.8*sp*g+3.5:0.2*sp+0.9*sp*g+3.5;return Math.round(vo2*kg/1000*5*m)}
 function pfNeed(){const p=S.pf,kg=wtAt("9999-12-31");if(!kg||!p.h||!p.a)return null;
   const bmr=10*kg+6.25*p.h-5*p.a+(p.g==="k"?-161:5);const tdee=bmr*(p.c||1.2);return{kg,bmr:Math.round(bmr),tdee:Math.round(tdee),bki:kg/Math.pow(p.h/100,2),su:Math.round(kg*0.035*10)/10}}
+function proNeed(n){const h=S.pf.h/100,hi=24.9*h*h,pk=n.bki>=30?hi:n.kg,c=S.pf.c||1.2;
+  const r=x=>Math.round(x);
+  const lo=c<=1.2?0.83:c<=1.375?1.4:1.6,up=c<=1.2?0.83:c<=1.375?1.6:2.0;
+  return{pk:r(pk),a:c<=1.2?r(pk*0.83):r(pk*lo)+"-"+r(pk*up),d:r(pk*1.8)+"-"+r(pk*2.2),obez:n.bki>=30}}
 function renderPf(){const p=S.pf;["pfh","pfa"].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=p[i?"a":"h"]||""});$("pfg").value=p.g||"e";$("pfc").value=String(p.c||1.2);
   const n=pfNeed(),o=$("pfo");
   if(!n){o.innerHTML='<div class="pfn">Boy, yaş girip yukarıda en az bir kilo kaydı ekle; ihtiyaçların burada çıkar.</div>';return}
   const td=iso(new Date()),cm=(S.cd[td]||[]).reduce((a,x)=>a+x.m,0),ck=(S.cd[td]||[]).reduce((a,x)=>a+x.k,0);
-  const su=Math.round((n.su+cm*0.012)*10)/10;
-  o.innerHTML=`<div><small>Günlük kalori (kilo korumak için)</small><b>${n.tdee} kcal</b></div><div><small>Bazal metabolizma</small><b>${n.bmr} kcal</b></div><div><small>Su ihtiyacı${cm?" (bugünkü kardiyo dahil)":""}</small><b>${su} L</b></div><div><small>Vücut kitle indeksi</small><b>${n.bki.toFixed(1)}</b></div><div><small>Kilo verme (-500, en az bazal)</small><b>${Math.max(n.tdee-500,n.bmr)} kcal</b></div><div><small>Bugün kardiyo</small><b>${ck} kcal</b></div><div class="pfn">${bmiRef(n)}</div><div class="pfn">Tahmini değerler (Mifflin-St Jeor). Kilo olarak en son kaydın (${n.kg} kg) kullanılır.</div>`}
+  const su=Math.round((n.su+cm*0.012)*10)/10;const pr=proNeed(n);
+  o.innerHTML=`<div><small>Günlük kalori (kilo korumak için)</small><b>${n.tdee} kcal</b></div><div><small>Bazal metabolizma</small><b>${n.bmr} kcal</b></div><div><small>Su ihtiyacı${cm?" (bugünkü kardiyo dahil)":""}</small><b>${su} L</b></div><div><small>Vücut kitle indeksi</small><b>${n.bki.toFixed(1)}</b></div><div><small>Kilo verme (-500, en az bazal)</small><b>${Math.max(n.tdee-500,n.bmr)} kcal</b></div><div><small>Günlük protein${S.pf.c>1.2?"":" (az hareketli)"}</small><b>${pr.a} g</b></div><div><small>Protein, kilo verirken (spor + kalori açığı)</small><b>${pr.d} g</b></div><div><small>Bugün kardiyo</small><b>${ck} kcal</b></div><div class="pfn">${bmiRef(n)}</div><div class="pfn">Tahmini değerler (Mifflin-St Jeor). Kilo olarak en son kaydın (${n.kg} kg) kullanılır.</div><div class="pfn">Protein: sağlıklı yetişkinler için aralıklardır (AB/EFSA 0,83 g/kg; ISSN spor yapanlar için 1,4-2,0 g/kg; kilo verirken 1,8-2,2 g/kg).${pr.obez?" BKİ ≥30 olduğu için hesapta sağlıklı üst kilo ("+pr.pk+" kg) kullanıldı.":""} Böbrek hastalığı varsa doktoruna danış.</div>`}
 function bmiRef(n){const h=S.pf.h/100,lo=Math.round(18.5*h*h*10)/10,hi=Math.round(24.9*h*h*10)/10,b=n.bki;
   const cat=b<18.5?"Zayıf":b<25?"Normal":b<30?"Fazla kilolu":"Obez";
   const adv=b<18.5?"Sağlıklı aralığa girmek için yaklaşık "+Math.round((lo-n.kg)*10)/10+" kg alman önerilir; kalori ihtiyacının biraz üstünde ("+(n.tdee+300)+" kcal) ve yeterli proteinle beslen.":b<25?"Sağlıklı aralıktasın; kiloyu korumak için "+n.tdee+" kcal civarında kal.":"Sağlıklı aralığın üst sınırına inmek için yaklaşık "+Math.round((n.kg-hi)*10)/10+" kg vermen gerekir; haftada 0,25-0,5 kg vermek için günlük "+Math.max(n.tdee-500,n.bmr)+" kcal hedefle.";
