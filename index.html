@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0e1117">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -42,6 +42,7 @@ header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10
 <div id="viewDay" style="flex:1;display:flex;flex-direction:column;min-height:0">
 <style>
 #stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 60%,var(--st1) 0%,var(--st2) 70%)}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}input,select,textarea{font-size:16px!important}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 #ctl button{background:var(--w14);border-radius:10px;padding:7px 11px;font-size:13px;backdrop-filter:blur(6px)}
@@ -626,6 +627,7 @@ $("cdadd").onclick=()=>{const{m,v,e}=cdVals(),d=$("cdd").value,kg=wtAt(d||"9999-
 function renderCd(){const l=$("cdl");l.innerHTML="";const all=[];Object.keys(S.cd).sort().forEach(d=>S.cd[d].forEach((x,i)=>all.push([d,i,x])));
   all.slice(-6).reverse().forEach(([d,i,x])=>{const r=document.createElement("div");r.innerHTML=`<span>${wtF(d)} · ${x.m} dk · ${x.v} km/sa · %${x.e}</span><span><b>${x.k} kcal</b></span>`;const c=document.createElement("i");c.textContent="✕";c.onclick=()=>{S.cd[d].splice(i,1);if(!S.cd[d].length)delete S.cd[d];save();renderPf();renderCd()};r.lastChild.append(c);l.append(r)});cdPre()}
 function renderFit(){renderWt();renderPf();renderCd()}
+["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 /* ---------- hızlı yedek (tek yuva) ---------- */
 const SNAPK="fitmap.snap";let bqAsk=false;
 const bqMsg=t=>{$("bqmsg").textContent=t};
