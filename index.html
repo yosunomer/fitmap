@@ -124,7 +124,7 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 <div id="pfp"><h3>Günlük ihtiyaç</h3><div class="pfg"><label>Boy (cm)<input id="pfh" type="number" inputmode="numeric" min="100" max="250"></label><label>Yaş<input id="pfa" type="number" inputmode="numeric" min="10" max="100"></label><label>Cinsiyet<select id="pfg"><option value="e">Erkek</option><option value="k">Kadın</option></select></label><label>Aktivite<select id="pfc"><option value="1.2">Az hareketli</option><option value="1.375">Hafif (1-3 gün spor)</option><option value="1.55">Orta (3-5 gün)</option><option value="1.725">Yoğun (6-7 gün)</option></select></label></div><div id="pfo"></div></div>
 <div id="cdp"><h3>Kardiyo kalori</h3><div class="cdr"><input id="cdd" type="date"><label>Süre (dk)<input id="cdm" type="number" inputmode="decimal" min="1" max="600"></label><label>Hız (km/sa)<input id="cdv" type="number" inputmode="decimal" step="0.1" min="1" max="25"></label><label>Eğim (%)<input id="cde" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="0"></label></div><div id="cdpre"></div><button id="cdadd">Kaydet</button><div id="cdl"></div></div>
 <div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
-<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 21</div>
+<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 22</div>
 <div id="bk"><h4>Dosya yedeği</h4><div class="bkr"><button id="bkout">Yedekle (dosya indir)</button><button id="bkin">Geri yükle</button><input id="bkfile" type="file" accept=".json,application/json" hidden></div><div id="bkmsg"></div></div>
 <div class="att">3B model: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener">Z-Anatomy</a> ve BodyParts3D (DBCLS) kaynaklıdır; <a href="https://github.com/DrMuratAltun/anatomi-simulatoru" target="_blank" rel="noopener">DrMuratAltun/anatomi-simulatoru</a> üzerinden alındı. Değişiklik yapıldı (kas bölgelerine ayrıldı, sıkıştırıldı). Model verisi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> ile paylaşılır. Programın yalnızca bu tarayıcıda saklanır.</div>
 </div>
@@ -204,23 +204,23 @@ g_ust:{ev:["Decline şınav (ayaklar yüksekte)","Pike şınav"],mk:["Incline ch
 g_orta:{ev:["Şınav (push-up)","Geniş şınav"],mk:["Pec deck (butterfly)","Chest press makinesi"],ag:["Bench press","Dumbbell press"]},
 g_alt:{ev:["Sandalye dips","Incline şınav (eller yüksekte)"],mk:["Decline chest press makinesi","Üst makaradan cable crossover"],ag:["Decline bench press","Decline dumbbell press"]},
 s_ust:{ev:["Sırt çantasıyla omuz silkme","Yüzüstü Y raise"],mk:["Smith machine shrug","Shrug makinesi"],ag:["Barbell shrug","Dumbbell shrug"]},
-s_lat:{ev:["Barfiks (pull-up)","Havlu ile row"],mk:["Lat pulldown","Assisted pull-up makinesi"],ag:["Tek kol dumbbell row","Dumbbell pullover"]},
-s_orta:{ev:["Masa altı row (inverted row)","Superman"],mk:["Seated cable row","Row makinesi"],ag:["Bent-over row","T-bar row"]},
+s_lat:{ev:["Sırt çantasıyla tek kol row","Yüzüstü havlu pulldown"],mk:["Lat pulldown","Assisted pull-up makinesi"],ag:["Tek kol dumbbell row","Dumbbell pullover"]},
+s_orta:{ev:["Sırt çantasıyla bent-over row","Superman"],mk:["Seated cable row","Row makinesi"],ag:["Bent-over row","T-bar row"]},
 s_bel:{ev:["Superman","Bird dog"],mk:["Hyperextension (roman bench)","Back extension makinesi"],ag:["Deadlift","Good morning"]},
 o_on:{ev:["Pike şınav","Plank shoulder tap"],mk:["Shoulder press makinesi","Cable front raise"],ag:["Overhead press","Dumbbell shoulder press"]},
-o_yan:{ev:["Su şişesiyle lateral raise","Lastikle lateral raise"],mk:["Lateral raise makinesi","Cable lateral raise"],ag:["Bent-arm lateral raise","Dumbbell lateral raise"]},
-o_arka:{ev:["Lastikle face pull","Yüzüstü reverse fly"],mk:["Reverse pec deck","Cable face pull"],ag:["Seated rear lateral raise (dumbbell)","Bent-over dumbbell reverse fly"]},
-b_uzun:{ev:["Havlu ile biceps curl","Chin-up (ters tutuş barfiks)"],mk:["Bayesian cable curl (kol arkada)","Cable curl"],ag:["Incline dumbbell curl","Barbell curl"]},
-b_kisa:{ev:["Dar tutuş chin-up","Lastikle concentration curl"],mk:["Preacher curl makinesi","Cable curl (geniş tutuş)"],ag:["Preacher curl","Concentration curl"]},
+o_yan:{ev:["Su şişesiyle lateral raise","Duvara karşı izometrik lateral raise"],mk:["Lateral raise makinesi","Cable lateral raise"],ag:["Bent-arm lateral raise","Dumbbell lateral raise"]},
+o_arka:{ev:["Yüzüstü reverse fly (T raise)","Duvar melek (wall angel)"],mk:["Reverse pec deck","Cable face pull"],ag:["Seated rear lateral raise (dumbbell)","Bent-over dumbbell reverse fly"]},
+b_uzun:{ev:["Havlu ile biceps curl","Sırt çantasıyla biceps curl"],mk:["Bayesian cable curl (kol arkada)","Cable curl"],ag:["Incline dumbbell curl","Barbell curl"]},
+b_kisa:{ev:["Sırt çantasıyla concentration curl","Havlu ile izometrik curl"],mk:["Preacher curl makinesi","Cable curl (geniş tutuş)"],ag:["Preacher curl","Concentration curl"]},
 t_uzun:{ev:["Sırt çantasıyla overhead extension","Sandalye dips"],mk:["Cable overhead extension","Dips makinesi"],ag:["Overhead dumbbell extension","French press"]},
 t_yan:{ev:["Diamond şınav","Dar şınav"],mk:["Triceps pushdown","Triceps extension makinesi"],ag:["Close-grip bench press","Skull crusher"]},
 w_flex:{ev:["Havlu sıkma","Su şişesiyle wrist curl"],mk:["Cable wrist curl","El sıkıştırma aleti (gripper)"],ag:["Barbell wrist curl","Farmer's walk"]},
-w_ext:{ev:["Su şişesiyle reverse wrist curl","Lastikle bilek açma"],mk:["Cable reverse wrist curl","Cable reverse curl"],ag:["Reverse wrist curl","Reverse curl"]},
+w_ext:{ev:["Su şişesiyle reverse wrist curl","Sırt çantasıyla reverse curl"],mk:["Cable reverse wrist curl","Cable reverse curl"],ag:["Reverse wrist curl","Reverse curl"]},
 k_duz:{ev:["Reverse crunch","Crunch","Bacak kaldırma"],mk:["Cable crunch","Ab crunch makinesi"],ag:["Ab wheel","Asılı diz çekme (hanging knee raise)"]},
 k_yan:{ev:["Side plank","Bisiklet crunch"],mk:["Cable woodchop","Rotary torso makinesi"],ag:["Russian twist (ağırlıkla)","Suitcase carry"]},
 l_on:{ev:["Squat","Bulgar split squat"],mk:["Leg press","Leg extension"],ag:["Barbell squat","Goblet squat"]},
 l_ic:{ev:["Yan lunge","Sumo squat"],mk:["Adduktör makinesi","Cable adduction"],ag:["Dumbbell sumo squat","Cossack squat (ağırlıkla)"]},
-l_arka:{ev:["Nordic curl","Tek bacak glute bridge"],mk:["Seated leg curl","Lying leg curl"],ag:["Romanian deadlift","Stiff-leg deadlift"]},
+l_arka:{ev:["Havlu ile hamstring slide (yerde)","Tek bacak glute bridge"],mk:["Seated leg curl","Lying leg curl"],ag:["Romanian deadlift","Stiff-leg deadlift"]},
 l_kalca:{ev:["Step-up (sandalye)","Glute bridge"],mk:["Hip thrust makinesi","Cable kickback"],ag:["Barbell hip thrust","Dumbbell lunge"]},
 l_baldir:{ev:["Ayakta baldır kaldırma","Tek bacak baldır kaldırma"],mk:["Seated calf raise makinesi","Leg press calf raise"],ag:["Dumbbell calf raise","Barbell calf raise"]}};
 let SUGTAB="ag";try{const t=localStorage.getItem("fitmap.tab");if(["ev","mk","ag"].includes(t))SUGTAB=t}catch(e){}
@@ -233,9 +233,9 @@ function sgRow(nm,l){const d=document.createElement("div");d.className="sg";cons
   l.forEach((x,i)=>{if(i)d.append(document.createTextNode(" · "));const a=document.createElement("a");a.className="vl";a.href=VID(x);a.target="_blank";a.rel="noopener noreferrer";a.textContent="▶ "+x;a.onclick=e=>e.stopPropagation();d.append(a)});return d}
 const GEN={
 gogus:{ev:["Şınav (push-up)","Decline şınav (ayaklar yüksekte)","Sandalye dips"],mk:["Chest press makinesi","Pec deck (butterfly)","Incline chest press makinesi"],ag:["Bench press","Incline dumbbell press","Decline bench press"]},
-sirt:{ev:["Barfiks (pull-up)","Masa altı row (inverted row)","Superman"],mk:["Lat pulldown","Seated cable row","Hyperextension (roman bench)"],ag:["Bent-over row","Tek kol dumbbell row","Deadlift"]},
-omuz:{ev:["Pike şınav","Su şişesiyle lateral raise","Lastikle face pull"],mk:["Shoulder press makinesi","Lateral raise makinesi","Reverse pec deck"],ag:["Overhead press","Bent-arm lateral raise","Seated rear lateral raise (dumbbell)"]},
-biceps:{ev:["Chin-up (ters tutuş barfiks)","Havlu ile biceps curl","Lastikle concentration curl"],mk:["Bayesian cable curl (kol arkada)","Preacher curl makinesi","Cable curl"],ag:["Incline dumbbell curl","Barbell curl","Preacher curl"]},
+sirt:{ev:["Sırt çantasıyla bent-over row","Yüzüstü havlu pulldown","Superman"],mk:["Lat pulldown","Seated cable row","Hyperextension (roman bench)"],ag:["Bent-over row","Tek kol dumbbell row","Deadlift"]},
+omuz:{ev:["Pike şınav","Su şişesiyle lateral raise","Yüzüstü reverse fly (T raise)"],mk:["Shoulder press makinesi","Lateral raise makinesi","Reverse pec deck"],ag:["Overhead press","Bent-arm lateral raise","Seated rear lateral raise (dumbbell)"]},
+biceps:{ev:["Sırt çantasıyla biceps curl","Havlu ile biceps curl","Sırt çantasıyla concentration curl"],mk:["Bayesian cable curl (kol arkada)","Preacher curl makinesi","Cable curl"],ag:["Incline dumbbell curl","Barbell curl","Preacher curl"]},
 triceps:{ev:["Diamond şınav","Sırt çantasıyla overhead extension","Sandalye dips"],mk:["Cable overhead extension","Triceps pushdown","Dips makinesi"],ag:["Overhead dumbbell extension","Close-grip bench press","Skull crusher"]},
 bilek:{ev:["Havlu sıkma","Su şişesiyle wrist curl","Su şişesiyle reverse wrist curl"],mk:["Cable wrist curl","El sıkıştırma aleti (gripper)","Cable reverse wrist curl"],ag:["Barbell wrist curl","Reverse wrist curl","Farmer's walk"]},
 karin:{ev:["Reverse crunch","Crunch","Side plank"],mk:["Cable crunch","Ab crunch makinesi","Cable woodchop"],ag:["Ab wheel","Asılı diz çekme (hanging knee raise)","Russian twist (ağırlıkla)"]},
