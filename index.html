@@ -100,7 +100,7 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 .bar span:first-child{width:72px;color:var(--mu)}
 .bar div{flex:1;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
 .bar div i{display:block;height:100%;background:var(--acc);border-radius:4px}
-.bar span:last-child{width:14px;text-align:right}
+.bar span:last-child{width:30px;text-align:right}#barsub{color:var(--mu);font-size:11px;margin:-2px 0 6px}.bar div{position:relative}.bar div i.pl{position:absolute;left:0;top:0;background:var(--acc);opacity:.28}.bar div i.dn{position:absolute;left:0;top:0}
 #wtp{background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}#wtp h3{margin:0 0 10px;font-size:15px}
 .wtr{display:flex;gap:8px}.wtr input{flex:1;min-width:0;background:var(--panel2);color:var(--tx);border:1px solid var(--w14);border-radius:10px;padding:9px;font:inherit;font-size:14px}.wtr #wtk{max-width:90px}
 .wtr button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:0 14px;font:inherit;font-weight:600}
@@ -130,8 +130,8 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 <div id="wtp"><h3>Kilo takibi</h3><div class="wtr"><input id="wtd" type="date"><input id="wtk" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg"><button id="wtadd">Kaydet</button></div><div id="wtmsg"></div><div id="wtc"></div><div id="wtl"></div></div>
 <div id="pfp"><h3>Günlük ihtiyaç</h3><div class="pfg"><label>Boy (cm)<input id="pfh" type="number" inputmode="numeric" min="100" max="250"></label><label>Yaş<input id="pfa" type="number" inputmode="numeric" min="10" max="100"></label><label>Cinsiyet<select id="pfg"><option value="e">Erkek</option><option value="k">Kadın</option></select></label><label>Aktivite<select id="pfc"><option value="1.2">Az hareketli</option><option value="1.375">Hafif (1-3 gün spor)</option><option value="1.55">Orta (3-5 gün)</option><option value="1.725">Yoğun (6-7 gün)</option></select></label></div><div id="pfo"></div></div>
 <div id="cdp"><h3>Kardiyo kalori</h3><div class="cdr"><input id="cdd" type="date"><label>Süre (dk)<input id="cdm" type="number" inputmode="decimal" min="1" max="600"></label><label>Hız (km/sa)<input id="cdv" type="number" inputmode="decimal" step="0.1" min="1" max="25"></label><label>Eğim (%)<input id="cde" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="0"></label></div><div id="cdpre"></div><button id="cdadd">Kaydet</button><div id="cdl"></div></div>
-<div id="stats"><h3>Bu hafta kas başına gün sayısı</h3><div id="bars"></div></div>
-<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 24<button id="tourbtn" type="button">Kullanım öğreticisi</button></div>
+<div id="stats"><h3>Bu hafta çalışılan kaslar</h3><div id="barsub">Tamamladığın günler dolu, planlananlar soluk gösterilir.</div><div id="bars"></div></div>
+<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 25<button id="tourbtn" type="button">Kullanım öğreticisi</button></div>
 <div id="bk"><h4>Dosya yedeği</h4><div class="bkr"><button id="bkout">Yedekle (dosya indir)</button><button id="bkin">Geri yükle</button><input id="bkfile" type="file" accept=".json,application/json" hidden></div><div id="bkmsg"></div></div>
 <div class="att">3B model: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener">Z-Anatomy</a> ve BodyParts3D (DBCLS) kaynaklıdır; <a href="https://github.com/DrMuratAltun/anatomi-simulatoru" target="_blank" rel="noopener">DrMuratAltun/anatomi-simulatoru</a> üzerinden alındı. Değişiklik yapıldı (kas bölgelerine ayrıldı, sıkıştırıldı). Model verisi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> ile paylaşılır. Programın yalnızca bu tarayıcıda saklanır.</div>
 </div>
@@ -351,15 +351,15 @@ function renderWeek(){
     b.onclick=()=>{sel=i;clearLF();showView("Day");renderAll()};
     r.append(b);
   });
-  const cnt={};STRUCT.forEach(([id])=>cnt[id]=0);
-  S.plan.forEach(p=>{const ps=new Set(p.groups.map(g=>PAR[g]));ps.forEach(g=>{if(g in cnt)cnt[g]++})});
+  const cnt={},dn={};STRUCT.forEach(([id])=>{cnt[id]=0;dn[id]=0});
+  S.plan.forEach((p,i)=>{const ps=new Set(p.groups.map(g=>PAR[g])),yap=!!S.done[iso(dateOf(i))];ps.forEach(g=>{if(g in cnt){cnt[g]++;if(yap)dn[g]++}})});
   const bs=$("bars");bs.innerHTML="";
   STRUCT.forEach(([id,name])=>{
     const d=document.createElement("div");d.className="bar";
-    d.innerHTML="<span></span><div><i></i></div><span></span>";
+    d.innerHTML="<span></span><div><i class=\"pl\"></i><i class=\"dn\"></i></div><span></span>";
     d.children[0].textContent=name;
-    d.children[1].firstChild.style.width=(cnt[id]/7*100)+"%";
-    d.children[2].textContent=cnt[id];
+    d.children[1].children[0].style.width=(cnt[id]/7*100)+"%";d.children[1].children[1].style.width=(dn[id]/7*100)+"%";
+    d.children[2].textContent=dn[id]+"/"+cnt[id];
     bs.append(d);
   });
 }
