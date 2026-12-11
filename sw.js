@@ -1,4 +1,4 @@
-const V="fitmap-v31",D="fitmap-data-v1",FILES=["./","index.html","manifest.webmanifest"],STATIC=["muscles-v1.bin","icon-192.png","icon-512.png"];
+const V="fitmap-v32",D="fitmap-data-v1",FILES=["./","index.html","manifest.webmanifest"],STATIC=["muscles-v1.bin","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(Promise.all([caches.open(V).then(c=>c.addAll(FILES)),caches.open(D).then(async c=>{for(const u of STATIC)if(!(await c.match(u)))await c.add(u)})]).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==D).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
