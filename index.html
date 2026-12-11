@@ -113,6 +113,12 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 #tourb{display:flex;justify-content:space-between;align-items:center;gap:8px}#tourb button{background:var(--panel2);color:var(--tx);border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600}
 #tourb #tourskip{background:none;color:var(--mu)}#tourb #tournext{background:var(--acc);color:#fff}#tourb span{display:flex;gap:8px}
 #tourbtn{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;font-size:11px;padding:0;margin-left:10px}
+#bfp{background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}#bfp h3{margin:0 0 10px;font-size:15px}
+.bfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bfg label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px}.bfg label[hidden]{display:none}.bfg .bfd{grid-column:1/-1}
+#bfp input{background:var(--panel2);color:var(--tx);border:1px solid var(--w14);border-radius:10px;padding:9px;font:inherit;font-size:14px;min-width:0}
+#bfpre{color:var(--mu);font-size:13px;margin:8px 0;min-height:18px;line-height:1.5}#bfpre b{color:var(--acc)}
+#bfadd{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;width:100%}
+#bfl{margin-top:8px;display:flex;flex-direction:column;gap:6px}#bfl div{background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}#bfl b{color:var(--tx)}#bfl button{background:none;color:var(--mu);padding:0 0 0 8px;font-size:12px}#bfp .pfn{margin-top:8px}
 #lhint.err{color:#e5484d;font-weight:600}.rowt{background:none;color:inherit;font:inherit;font-weight:600;padding:0;text-align:left}
 #wnav{display:flex;align-items:center;gap:2px}#wnav button{background:none;color:var(--mu);font-size:14px;padding:4px 8px}#wk{min-width:92px;text-align:center}
 @media(min-width:900px){#viewDay{flex-direction:row!important}#stage{min-height:0}#panel{width:440px;flex:none;max-height:none;border-radius:18px;margin:8px 10px 10px 0}#viewWeek>*{max-width:760px;margin-left:auto!important;margin-right:auto!important}}
@@ -129,9 +135,10 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 <div id="rows"></div>
 <div id="wtp"><h3>Kilo takibi</h3><div class="wtr"><input id="wtd" type="date"><input id="wtk" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg"><button id="wtadd">Kaydet</button></div><div id="wtmsg"></div><div id="wtc"></div><div id="wtl"></div></div>
 <div id="pfp"><h3>Günlük ihtiyaç</h3><div class="pfg"><label>Boy (cm)<input id="pfh" type="number" inputmode="numeric" min="100" max="250"></label><label>Yaş<input id="pfa" type="number" inputmode="numeric" min="10" max="100"></label><label>Cinsiyet<select id="pfg"><option value="e">Erkek</option><option value="k">Kadın</option></select></label><label>Aktivite<select id="pfc"><option value="1.2">Az hareketli</option><option value="1.375">Hafif (1-3 gün spor)</option><option value="1.55">Orta (3-5 gün)</option><option value="1.725">Yoğun (6-7 gün)</option></select></label></div><div id="pfo"></div></div>
+<div id="bfp"><h3>Vücut yağ oranı</h3><div class="bfg"><label>Boyun (cm)<input id="bfn" type="number" inputmode="decimal" step="0.5" min="20" max="80"></label><label>Bel (cm, göbek hizası)<input id="bfb" type="number" inputmode="decimal" step="0.5" min="40" max="250"></label><label id="bfkl" hidden>Kalça (cm)<input id="bfk" type="number" inputmode="decimal" step="0.5" min="50" max="250"></label><label class="bfd">Tarih<input id="bfd" type="date"></label></div><div id="bfpre"></div><button id="bfadd">Kaydet</button><div id="bfl"></div><div class="pfn">ABD Donanması ölçüm yöntemi, tahmini değerdir (±3-4 puan sapabilir). Ölçümü sabah, aynı koşulda ve esnemeden yap. Boy, cinsiyet ve kilo yukarıdaki kutulardan alınır.</div></div>
 <div id="cdp"><h3>Kardiyo kalori</h3><div class="cdr"><input id="cdd" type="date"><label>Süre (dk)<input id="cdm" type="number" inputmode="decimal" min="1" max="600"></label><label>Hız (km/sa)<input id="cdv" type="number" inputmode="decimal" step="0.1" min="1" max="25"></label><label>Eğim (%)<input id="cde" type="number" inputmode="decimal" step="0.5" min="0" max="30" value="0"></label></div><div id="cdpre"></div><button id="cdadd">Kaydet</button><div id="cdl"></div></div>
 <div id="stats"><h3>Bu hafta çalışılan kaslar</h3><div id="barsub">Tamamladığın günler dolu, planlananlar soluk gösterilir.</div><div id="bars"></div></div>
-<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 25<button id="tourbtn" type="button">Kullanım öğreticisi</button></div>
+<div id="bq"><h4>Hızlı yedek (bu tarayıcıda)</h4><div class="bkr"><button id="bqsave">Hızlı yedekle</button><button id="bqload">Geri yükle</button></div><div id="bqmsg"></div></div><div style="color:var(--mu);font-size:11px;margin:10px 0 0">Sürüm 26<button id="tourbtn" type="button">Kullanım öğreticisi</button></div>
 <div id="bk"><h4>Dosya yedeği</h4><div class="bkr"><button id="bkout">Yedekle (dosya indir)</button><button id="bkin">Geri yükle</button><input id="bkfile" type="file" accept=".json,application/json" hidden></div><div id="bkmsg"></div></div>
 <div class="att">3B model: <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener">Z-Anatomy</a> ve BodyParts3D (DBCLS) kaynaklıdır; <a href="https://github.com/DrMuratAltun/anatomi-simulatoru" target="_blank" rel="noopener">DrMuratAltun/anatomi-simulatoru</a> üzerinden alındı. Değişiklik yapıldı (kas bölgelerine ayrıldı, sıkıştırıldı). Model verisi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> ile paylaşılır. Programın yalnızca bu tarayıcıda saklanır.</div>
 </div>
@@ -193,7 +200,7 @@ const DAYS=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],DAYF=["Pazartesi","Salı
 /* ---------- veri ---------- */
 let S={plan:Array.from({length:7},()=>({label:"",groups:[]})),done:{}};
 try{const r=localStorage.getItem("fitmap.v1");if(r){const o=JSON.parse(r);if(o&&o.plan&&o.plan.length===7)S=o;if(!S.done)S.done={};if(!S.log||typeof S.log!=="object")S.log={}}}catch(e){}
-if(!S.log)S.log={};if(!S.wt||typeof S.wt!=="object")S.wt={};if(!S.pf||typeof S.pf!=="object")S.pf={};if(!S.cd||typeof S.cd!=="object")S.cd={};
+if(!S.log)S.log={};if(!S.wt||typeof S.wt!=="object")S.wt={};if(!S.pf||typeof S.pf!=="object")S.pf={};if(!S.cd||typeof S.cd!=="object")S.cd={};if(!S.bf||typeof S.bf!=="object")S.bf={};
 function save(){try{localStorage.setItem("fitmap.v1",JSON.stringify(S))}catch(e){}}
 function migrate(){S.plan.forEach(p=>{p.groups=[...new Set((p.groups||[]).flatMap(toNew))]})}
 migrate();
@@ -556,13 +563,13 @@ function bkClean(o){
   const log={};if(o.log&&typeof o.log==="object")Object.keys(o.log).slice(0,5000).forEach(k=>{if(!ISOR.test(k)||!Array.isArray(o.log[k]))return;
     const es=o.log[k].slice(0,200).map(e=>({n:String((e&&e.n)||"").slice(0,40),kg:Math.min(999,Math.max(0,+(e&&e.kg)||0)),r:Math.min(999,Math.round(+(e&&e.r)||0)),s:Math.min(99,Math.max(1,Math.round(+(e&&e.s)||1)))})).filter(e=>e.n&&e.r>=1);
     if(es.length)log[k]=es});
-  return{plan,done,log,wt:wtClean(o.wt),pf:pfClean(o.pf),cd:cdClean(o.cd)}}
+  return{plan,done,log,wt:wtClean(o.wt),pf:pfClean(o.pf),cd:cdClean(o.cd),bf:bfClean(o.bf)}}
 function pfClean(p){const r={};if(p&&typeof p==="object"){const h=+p.h,a=+p.a;if(h>=100&&h<=250)r.h=Math.round(h);if(a>=10&&a<=100)r.a=Math.round(a);r.g=p.g==="k"?"k":"e";const c=+p.c;if([1.2,1.375,1.55,1.725].includes(c))r.c=c;const t=+p.t;if(t>=20&&t<=400)r.t=Math.round(t*10)/10}return r}
 function cdClean(c){const r={};if(c&&typeof c==="object")Object.keys(c).slice(0,5000).forEach(k=>{if(!ISOR.test(k)||!Array.isArray(c[k]))return;const es=c[k].slice(0,20).map(x=>({m:Math.round(+(x&&x.m)||0),v:Math.round((+(x&&x.v)||0)*10)/10,e:Math.round((+(x&&x.e)||0)*10)/10,k:Math.round(+(x&&x.k)||0)})).filter(x=>x.m>=1&&x.m<=600&&x.v>=1&&x.v<=25&&x.e>=0&&x.e<=30&&x.k>=0&&x.k<=5000);if(es.length)r[k]=es});return r}
 function wtClean(w){const r={};if(w&&typeof w==="object")Object.keys(w).slice(0,5000).forEach(k=>{const v=+w[k];if(ISOR.test(k)&&v>=20&&v<=400)r[k]=Math.round(v*10)/10});return r}
 const bkMsg=t=>{$("bkmsg").textContent=t};
 $("bkout").onclick=async()=>{try{
-  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd};
+  const d={app:"fitmap",v:1,saved:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd,bf:S.bf};
   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download="fitmap-yedek-"+iso(new Date())+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   bkMsg("Yedek dosyası indirildi.")}catch(e){bkMsg("Yedek alınamadı.")}};
@@ -574,7 +581,7 @@ $("bkfile").onchange=async()=>{const f=$("bkfile").files[0];if(!f)return;
     bkMsg("Dosya okundu: "+c.plan.filter(p=>p.groups.length).length+" antrenman günü, "+Object.keys(c.done).length+" tamamlanan gün, "+Object.keys(c.log).length+" günlük kayıt. Onaylarsan mevcut verinin yerine geçer.")}
   catch(e){bkMsg("Dosya okunamadı.")}};
 $("bkin").onclick=()=>{
-  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log,wt:bkAsk.wt,pf:bkAsk.pf,cd:bkAsk.cd};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
+  if(bkAsk){S={plan:bkAsk.plan,done:bkAsk.done,log:bkAsk.log,wt:bkAsk.wt,pf:bkAsk.pf,cd:bkAsk.cd,bf:bkAsk.bf};migrate();save();renderAll();bkAsk=null;$("bkin").textContent="Geri yükle";bkMsg("Yedek geri yüklendi.");return}
   $("bkfile").value="";$("bkfile").click()};
 /* ---------- kilo takibi ---------- */
 $("wtd").value=iso(new Date());
@@ -634,7 +641,7 @@ $("cdadd").onclick=()=>{const{m,v,e}=cdVals(),d=$("cdd").value,kg=wtAt(d||"9999-
   (S.cd[d]=S.cd[d]||[]).push({m:Math.round(m),v:Math.round(v*10)/10,e:Math.round(e*10)/10,k:kcalCardio(kg,m,v,e)});save();$("cdm").value="";$("cdv").value="";$("cde").value="0";renderPf();renderCd()};
 function renderCd(){const l=$("cdl");l.innerHTML="";const all=[];Object.keys(S.cd).sort().forEach(d=>S.cd[d].forEach((x,i)=>all.push([d,i,x])));
   all.slice(-6).reverse().forEach(([d,i,x])=>{const r=document.createElement("div");r.innerHTML=`<span>${wtF(d)} · ${x.m} dk · ${x.v} km/sa · %${x.e}</span><span><b>${x.k} kcal</b></span>`;const c=document.createElement("button");c.type="button";c.textContent="✕";c.setAttribute("aria-label","Sil");c.onclick=()=>{S.cd[d].splice(i,1);if(!S.cd[d].length)delete S.cd[d];save();renderPf();renderCd()};r.lastChild.append(c);l.append(r)});cdPre()}
-function renderFit(){renderWt();renderPf();renderCd()}
+function renderFit(){renderWt();renderPf();renderCd();renderBf()}
 ["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 /* ---------- gezinti, form, program bağları ---------- */
@@ -644,6 +651,29 @@ function fixDone(){for(let i=0;i<7;i++)if(!S.plan[i].groups.length)delete S.done
 function genSync(a){let ch=false;const q=S.pf;if(a.h>=100&&a.h<=250){q.h=Math.round(a.h);ch=true}if(a.y>=10&&a.y<=100){q.a=Math.round(a.y);ch=true}if(a.t>=20&&a.t<=400){q.t=Math.round(a.t*10)/10;ch=true}
   const td=iso(new Date());if(a.w>=20&&a.w<=400&&!S.wt[td]){S.wt[td]=Math.round(a.w*10)/10;ch=true}if(ch){save();renderFit()}}
 $("wprev").onclick=()=>{wo--;clearLF();renderAll()};$("wnext").onclick=()=>{wo++;clearLF();renderAll()};$("wk").onclick=()=>{if(wo){wo=0;clearLF();renderAll()}};
+/* ---------- vücut yağ oranı (ABD Donanması yöntemi) ---------- */
+$("bfd").value=iso(new Date());
+function bfCalc(n,b,k,h,g){if(!(h>0&&n>0&&b>0))return null;let v;
+  if(g==="k"){if(!(k>0)||b+k-n<=0)return null;v=495/(1.29579-0.35004*Math.log10(b+k-n)+0.221*Math.log10(h))-450}
+  else{if(b-n<=0)return null;v=495/(1.0324-0.19077*Math.log10(b-n)+0.15456*Math.log10(h))-450}
+  return v>=2&&v<=60?Math.round(v*10)/10:null}
+function bfCat(v,g){const t=g==="k"?[13,20,24,31]:[5,13,17,24];return v<=t[0]?"Temel yağ (çok düşük)":v<=t[1]?"Atletik":v<=t[2]?"Fit":v<=t[3]?"Ortalama":"Yüksek"}
+function bfVals(){return{n:+$("bfn").value,b:+$("bfb").value,k:+$("bfk").value||0,d:$("bfd").value}}
+function bfPre(){const{n,b,k,d}=bfVals(),g=S.pf.g==="k"?"k":"e",o=$("bfpre");$("bfkl").hidden=g!=="k";
+  if(!(n>0&&b>0)){o.textContent="";return}
+  if(!S.pf.h){o.textContent="Önce Günlük ihtiyaç kutusuna boyunu gir.";return}
+  const v=bfCalc(n,b,k,S.pf.h,g);if(v===null){o.textContent=g==="k"&&!(k>0)?"Kalça ölçüsünü de gir.":"Ölçüleri kontrol et (bel, boyundan büyük olmalı).";return}
+  const kg=wtAt(d||"9999-12-31"),fm=kg?Math.round(kg*v/100*10)/10:0;
+  o.innerHTML="Tahmini yağ oranı: <b>%"+v+"</b> · "+bfCat(v,g)+(kg?"<br>Yağ kütlesi "+fm+" kg · yağsız kütle "+Math.round((kg-fm)*10)/10+" kg":"")}
+["bfn","bfb","bfk","bfd"].forEach(id=>$(id).addEventListener("input",bfPre));["pfh","pfg"].forEach(id=>{$(id).addEventListener("change",bfPre);$(id).addEventListener("input",bfPre)});
+$("bfadd").onclick=()=>{const{n,b,k,d}=bfVals(),g=S.pf.g==="k"?"k":"e",v=bfCalc(n,b,k,S.pf.h,g);
+  if(!ISOR.test(d)||v===null){bfPre();if(!$("bfpre").textContent)$("bfpre").textContent="Tarih ve ölçüleri gir.";return}
+  S.bf[d]={n:Math.round(n*10)/10,b:Math.round(b*10)/10,k:g==="k"?Math.round(k*10)/10:0,p:v};save();$("bfn").value="";$("bfb").value="";$("bfk").value="";renderBf();$("bfpre").textContent=d+" için %"+v+" kaydedildi."};
+function renderBf(){const l=$("bfl");l.innerHTML="";$("bfkl").hidden=S.pf.g!=="k";const ks=Object.keys(S.bf).sort();
+  ks.slice(-6).reverse().forEach(k=>{const r=document.createElement("div"),e=S.bf[k];r.innerHTML="<span>"+wtF(k)+" · bel "+e.b+" cm</span><span><b>%"+e.p+"</b></span>";
+    const x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","Sil");x.onclick=()=>{delete S.bf[k];save();renderBf()};r.lastChild.append(x);l.append(r)});
+  if(ks.length>=2){const d=Math.round((S.bf[ks[ks.length-1]].p-S.bf[ks[0]].p)*10)/10,s=document.createElement("div");s.textContent="İlk ölçümden beri: "+(d>0?"+":"")+d+" puan";l.append(s)}}
+function bfClean(c){const r={};if(c&&typeof c==="object")Object.keys(c).slice(0,3000).forEach(k=>{const e=c[k];if(!ISOR.test(k)||!e)return;const n=+e.n,b=+e.b,kk=+e.k||0,p=+e.p;if(n>=20&&n<=80&&b>=40&&b<=250&&kk>=0&&kk<=250&&p>=2&&p<=60)r[k]={n:Math.round(n*10)/10,b:Math.round(b*10)/10,k:Math.round(kk*10)/10,p:Math.round(p*10)/10}});return r}
 /* ---------- kullanım öğreticisi (tek seferlik) ---------- */
 const TOUR=[
 ["Hoş geldin","FitMap haftalık kas programını planlamana, antrenmanlarını kaydetmene ve gelişimini izlemene yardım eder. Kısa bir turla her bölümü tek tek göstereceğim.","Day",""],
@@ -657,6 +687,7 @@ const TOUR=[
 ["Programlar","Kişiye özel program bilgilerine göre, Hazır programlar ise hazır şablonlardan haftalık program kurar.","Week",".gbtns"],
 ["Kilo takibi","Tarih seçip kilonu kaydet. İki kayıttan sonra kilo grafiği çıkar. Kişiye özel programda girdiğin hedef kilo da burada görünür.","Week","#wtp"],
 ["Günlük ihtiyaç","Boy, yaş, cinsiyet ve aktivitene göre günlük kalori, su, protein ve BKİ hesaplanır. Hesaplar en son kilo kaydını kullanır.","Week","#pfp"],
+["Vücut yağ oranı","Boyun, bel (kadınlarda kalça) ölçünü cm olarak gir. Boy ve cinsiyetinle yağ oranı, yağ kütlesi ve yağsız kütle tahmin edilir. Kaydedersen zaman içindeki değişimi izlersin.","Week","#bfp"],
 ["Kardiyo kalori","Süre, hız ve eğimi gir. Kilona göre yakılan tahmini kalori hesaplanır ve kaydedilir.","Week","#cdp"],
 ["Verilerin ve yedek","Tüm kayıtların bu cihazdaki tarayıcıda durur. Tarayıcı verisini silersen veya telefon değiştirirsen kaybolur. Buradaki yedeklerle önlem alabilirsin. Öğreticiyi bu bölümün altındaki bağlantıdan tekrar açabilirsin. İyi antrenmanlar!","Week","#bq"]];
 let tourI=0;const TOURK="fitmap.tour";
@@ -686,11 +717,11 @@ const bqMsg=t=>{$("bqmsg").textContent=t};
 function snapGet(){try{const o=JSON.parse(localStorage.getItem(SNAPK)||"null");if(!o)return null;const c=bkClean(o);return c?{t:String(o.t||""),c}:null}catch(e){return null}}
 function snapInfo(pre){const x=snapGet();bqMsg((pre?pre+" ":"")+(x?"Son hızlı yedek: "+(x.t?new Date(x.t).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):"tarih yok"):"Henüz hızlı yedek yok."))}
 $("bqsave").onclick=()=>{bqAsk=false;$("bqload").textContent="Geri yükle";
-  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd}));snapInfo("Hızlı yedek alındı.")}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
+  try{localStorage.setItem(SNAPK,JSON.stringify({t:new Date().toISOString(),plan:S.plan,done:S.done,log:S.log,wt:S.wt,pf:S.pf,cd:S.cd,bf:S.bf}));snapInfo("Hızlı yedek alındı.")}catch(e){bqMsg("Yedek alınamadı (tarayıcı depolaması kapalı olabilir).")}};
 $("bqload").onclick=()=>{const x=snapGet();
   if(!x){bqMsg("Henüz hızlı yedek yok.");return}
   if(!bqAsk){bqAsk=true;$("bqload").textContent="Mevcut veri silinecek, onayla";return}
-  S={plan:x.c.plan,done:x.c.done,log:x.c.log,wt:x.c.wt,pf:x.c.pf,cd:x.c.cd};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
+  S={plan:x.c.plan,done:x.c.done,log:x.c.log,wt:x.c.wt,pf:x.c.pf,cd:x.c.cd,bf:x.c.bf};migrate();save();renderAll();bqAsk=false;$("bqload").textContent="Geri yükle";bqMsg("Hızlı yedek geri yüklendi.")};
 snapInfo();
 renderAll();resize();requestAnimationFrame(loop);
 </script>
