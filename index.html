@@ -25,7 +25,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 <body>
 <div id="app">
 <style>
-header{padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:baseline}
+header{position:relative;padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:baseline}
 header h1{margin:0;font-size:18px;letter-spacing:.3px}
 header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10px;padding:4px 10px;border-radius:10px;background:var(--panel2);font-size:15px;line-height:1}
 #tabs{display:flex;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
@@ -37,7 +37,7 @@ header span{color:var(--mu);font-size:12px}#thm{margin-left:auto;margin-right:10
 #tabs button.today b::after{content:"•";margin-left:2px}
 #tabs .dot{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
 </style>
-<header><h1>FitMap</h1><button id="thm" aria-label="Tema değiştir" title="Koyu / açık tema">🌓</button><span id="wnav"><button id="wprev" aria-label="Önceki hafta">‹</button><button id="wk" aria-label="Bu haftaya dön"></button><button id="wnext" aria-label="Sonraki hafta">›</button></span></header>
+<header><h1>FitMap</h1><span id="wnav"><button id="wprev" aria-label="Önceki hafta">‹</button><button id="wk" aria-label="Bu haftaya dön"></button><button id="wnext" aria-label="Sonraki hafta">›</button></span><button id="mbtn" aria-label="Görünüm menüsü" aria-haspopup="true" aria-expanded="false">☰</button><div id="mmenu" hidden role="menu"><button id="nDay" role="menuitem" class="sel">Gün</button><button id="nWeek" role="menuitem">Hafta</button><button id="thm" role="menuitem" aria-label="Tema değiştir">🌓 Koyu / açık tema</button></div></header>
 <div id="tabs"></div>
 
 <div id="viewDay" style="flex:1;display:flex;flex-direction:column;min-height:0">
@@ -143,7 +143,9 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 #pfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#pfo div{background:var(--panel2);border-radius:10px;padding:10px}#pfo small{display:block;color:var(--mu);font-size:11px}#pfo b{font-size:17px}.pfn{grid-column:1/-1;color:var(--mu);font-size:12px}
 #wptabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 12px;padding:0 0 2px;scrollbar-width:none}#wptabs::-webkit-scrollbar{display:none}#wptabs button{flex:none;padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--mu);font-size:13px;font-weight:600;white-space:nowrap}#wptabs button.on{background:var(--acc);color:#1a0d08}.wpn[hidden]{display:none}
 .wtr2{display:flex;align-items:center;gap:4px}.wtri{background:none;border:0;color:var(--acc);font-size:18px;line-height:1;padding:2px 8px;border-radius:8px}
-#thm{padding:10px 14px}#wnav button{padding:10px 12px}#wk{padding:10px 6px}.wtri{padding:10px 14px;margin:-8px -6px -8px 0}.rowt{padding:8px 0}#wtl button,#cdl button,#bfl button,#mll button{padding:8px 4px 8px 12px;min-width:32px}.vl{display:inline-block;padding:3px 0}#tourbtn{padding:10px 8px}.att a{display:inline-block;padding:5px 0}
+#mbtn{margin-left:6px;padding:8px 12px;border-radius:10px;background:var(--panel2);color:var(--tx);font-size:18px;line-height:1}
+#mmenu{position:absolute;right:14px;top:100%;z-index:30;min-width:150px;background:var(--panel);border:1px solid var(--w14);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}#mmenu[hidden]{display:none}#wnav{margin-left:auto}#mmenu #thm{margin:0;padding:12px 14px;background:none;border-radius:10px;font-size:15px;line-height:normal;border-top:1px solid var(--w14);border-radius:0 0 10px 10px;margin-top:4px}header{gap:4px}#wk{white-space:nowrap}@media(max-width:360px){#wnav button{padding:10px 7px}#wk{min-width:0;padding:10px 4px;font-size:12px}#mbtn{margin-left:0;padding:8px 10px}header h1{font-size:19px}}
+#mmenu button{display:block;width:100%;text-align:left;background:none;color:var(--mu);font-size:15px;font-weight:600;padding:12px 14px;border-radius:10px}#mmenu button.sel{background:var(--panel2);color:var(--acc)}#wnav button{padding:10px 12px}#wk{padding:10px 6px}.wtri{padding:10px 14px;margin:-8px -6px -8px 0}.rowt{padding:8px 0}#wtl button,#cdl button,#bfl button,#mll button{padding:8px 4px 8px 12px;min-width:32px}.vl{display:inline-block;padding:3px 0}#tourbtn{padding:10px 8px}.att a{display:inline-block;padding:5px 0}
 #cdl{margin-top:8px;display:flex;flex-direction:column;gap:6px}#cdl div{background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}#cdl b{color:var(--tx)}
 </style>
 <div class="gbtns"><button id="genbtn">Kişiye özel program</button><button id="progbtn">Hazır programlar</button></div>
@@ -161,11 +163,8 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 
 <style>
 .att{color:var(--mu);font-size:11px;line-height:1.4;margin:14px 4px 4px}.att a{color:var(--mu)}
-nav{display:flex;background:var(--panel);padding:4px 10px calc(6px + env(safe-area-inset-bottom));gap:8px;border-top:1px solid var(--w0c)}
-nav button{flex:1;padding:10px;border-radius:12px;color:var(--mu);font-weight:600}
-nav button.sel{background:var(--panel2);color:var(--acc)}
 </style>
-<nav><button id="nDay" class="sel">Gün</button><button id="nWeek">Hafta</button></nav>
+
 </div>
 <div id="prog" hidden><div class="gbox"><div class="gh"><h3>Hazır programlar</h3><button class="gx" aria-label="Kapat">✕</button></div><div id="plist"></div>
   <div class="gb"><button id="pclose">Kapat</button></div>
@@ -399,7 +398,10 @@ function showView(v){
   $("nDay").className=v==="Day"?"sel":"";$("nWeek").className=v==="Week"?"sel":"";
   viewDay=v==="Day";if(viewDay){dirty=true;requestAnimationFrame(resize)}
 }
-$("nDay").onclick=()=>showView("Day");$("nWeek").onclick=()=>showView("Week");
+function mmClose(){$("mmenu").hidden=true;$("mbtn").setAttribute("aria-expanded","false")}
+$("mbtn").onclick=e=>{e.stopPropagation();const o=$("mmenu").hidden;$("mmenu").hidden=!o;$("mbtn").setAttribute("aria-expanded",o)};
+document.addEventListener("click",e=>{if(!$("mmenu").hidden&&!e.target.closest("#mmenu"))mmClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")mmClose()});
+$("nDay").onclick=()=>{mmClose();showView("Day")};$("nWeek").onclick=()=>{mmClose();showView("Week")};
 function wpReset(){Object.keys(WOPEN).forEach(k=>delete WOPEN[k]);Object.keys(SGO).forEach(k=>delete SGO[k]);document.querySelectorAll(".gsub").forEach(e=>{e.hidden=true});document.querySelectorAll(".gar.op").forEach(e=>{e.classList.remove("op");e.setAttribute("aria-expanded","false")});if(document.querySelector(".wtri")&&$("rows"))renderWeek()}
 function unscroll(){if(scrollX||scrollY)scrollTo(0,0);const a=$("app");if(a&&(a.scrollTop||a.scrollLeft)){a.scrollTop=0;a.scrollLeft=0}}
 addEventListener("scroll",unscroll,{passive:true});$("app").addEventListener("scroll",unscroll,{passive:true});document.addEventListener("focusout",()=>setTimeout(unscroll,60));
