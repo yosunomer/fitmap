@@ -88,7 +88,7 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 </div>
 </div>
 
-<div id="viewWeek" style="flex:1;overflow:auto;display:none;padding:6px 12px 12px">
+<div id="viewWeek" style="flex:1;overflow:auto;display:none;padding:6px 12px calc(28px + env(safe-area-inset-bottom))">
 <style>
 .row{background:var(--panel);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left;width:100%;display:block}
 .row h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}
@@ -144,7 +144,11 @@ html,body,#viewWeek,#viewDay{touch-action:pan-x pan-y;overscroll-behavior:none}h
 #wptabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 12px;padding:0 0 2px;scrollbar-width:none}#wptabs::-webkit-scrollbar{display:none}#wptabs button{flex:none;padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--mu);font-size:13px;font-weight:600;white-space:nowrap}#wptabs button.on{background:var(--acc);color:#1a0d08}.wpn[hidden]{display:none}
 .wtr2{display:flex;align-items:center;gap:4px}.wtri{background:none;border:0;color:var(--acc);font-size:18px;line-height:1;padding:2px 8px;border-radius:8px}
 #mbtn{margin-left:6px;padding:8px 12px;border-radius:10px;background:var(--panel2);color:var(--tx);font-size:18px;line-height:1}
-#mmenu{position:absolute;right:14px;top:100%;z-index:30;min-width:150px;background:var(--panel);border:1px solid var(--w14);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}#mmenu[hidden]{display:none}#wnav{margin-left:auto}#mmenu #thm{margin:0;padding:12px 14px;background:none;border-radius:10px;font-size:15px;line-height:normal;border-top:1px solid var(--w14);border-radius:0 0 10px 10px;margin-top:4px}header{gap:4px}#wk{white-space:nowrap}@media(max-width:360px){#wnav button{padding:10px 7px}#wk{min-width:0;padding:10px 4px;font-size:12px}#mbtn{margin-left:0;padding:8px 10px}header h1{font-size:19px}}
+#mmenu{position:absolute;right:14px;top:100%;z-index:30;min-width:150px;background:var(--panel);border:1px solid var(--w14);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}#mmenu[hidden]{display:none}
+#stage{flex:none;height:clamp(190px,36dvh,520px);min-height:0}
+#panel{flex:1;min-height:0;max-height:none;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (max-height:560px){#viewDay{flex-direction:row!important}#stage{height:auto;flex:1}#panel{width:min(50%,440px);flex:none;border-radius:18px;margin:6px 8px 6px 0}}
+@media(min-width:900px){#stage{height:auto;flex:1}#panel{width:440px;flex:none}}#wnav{margin-left:auto}#mmenu #thm{margin:0;padding:12px 14px;background:none;border-radius:10px;font-size:15px;line-height:normal;border-top:1px solid var(--w14);border-radius:0 0 10px 10px;margin-top:4px}header{gap:4px}#wk{white-space:nowrap}@media(max-width:360px){#wnav button{padding:10px 7px}#wk{min-width:0;padding:10px 4px;font-size:12px}#mbtn{margin-left:0;padding:8px 10px}header h1{font-size:19px}}
 #mmenu button{display:block;width:100%;text-align:left;background:none;color:var(--mu);font-size:15px;font-weight:600;padding:12px 14px;border-radius:10px}#mmenu button.sel{background:var(--panel2);color:var(--acc)}#wnav button{padding:10px 12px}#wk{padding:10px 6px}.wtri{padding:10px 14px;margin:-8px -6px -8px 0}.rowt{padding:8px 0}#wtl button,#cdl button,#bfl button,#mll button{padding:8px 4px 8px 12px;min-width:32px}.vl{display:inline-block;padding:3px 0}#tourbtn{padding:10px 8px}.att a{display:inline-block;padding:5px 0}
 .vl,.att a,#tourbtn,.more,#mlclr,#mlcfc{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);color:var(--tx);border:1px solid var(--w14);border-radius:10px;padding:8px 12px;margin:4px 6px 0 0;font:inherit;font-size:12px;font-weight:600;text-decoration:none;line-height:1.2}
 .vl{padding:7px 11px;margin:3px 4px 3px 0}.att a{color:var(--mu)}.attb{display:flex;flex-wrap:wrap;margin-top:8px}.more{margin:6px 0 0}#tourbtn{margin:8px 0 0}
